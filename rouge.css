@@ -1,0 +1,54 @@
+/* Rouge. La carte et la commande de marche laissent l'axe du comptoir libre. */
+#plan{margin:0 auto 0 10px}
+#plan svg{color:#ff4351}
+#aide{position:absolute;bottom:max(108px,calc(env(safe-area-inset-bottom) + 82px));left:50%;transform:translateX(-50%);pointer-events:none;color:#fff4e8;font:700 16px/1.2 BK;text-transform:uppercase;letter-spacing:.045em;white-space:nowrap;padding:9px 14px;background:#0d0b0cdc;border:1px solid #fff4;border-radius:6px;box-shadow:0 6px 21px #10050a59}
+.clavier{display:flex;align-items:center;gap:4px}
+.tactile{display:none}
+.clavier kbd{font:12px Code;color:#141318;border-radius:3px;display:grid;place-items:center;min-width:19px;height:20px;background:#f9f5eb;border-bottom:2px solid #b6b0a7}
+.clavier kbd:last-of-type{margin-right:5px}
+.clavier i{height:15px;width:1px;background:#ffffff55;margin:0 9px}
+.clavier svg{width:17px}
+#carte{width:100%;aspect-ratio:400/396;position:relative;background:#141417;border-radius:5px;flex-shrink:0;box-shadow:0 4px 8px #21111021;isolation:isolate}
+#carte svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+#carte button{position:absolute;transform:translate(-50%,-50%);color:var(--ink);background:var(--paper);font:700 clamp(14px,4vw,18px)/1 BK;text-transform:uppercase;letter-spacing:.025em;border-radius:4px;box-shadow:0 3px 0 #0008;padding:10px 12px;min-height:38px;transition:background .15s,color .15s}
+#carte button:is([aria-pressed=true],:hover,:focus-visible){color:white;background:#d51424}
+#carte button:active{transform:translate(-50%,-47%)}
+#mode-emploi{display:grid;gap:12px;font:15px/1.4 Arial}
+#mode-emploi .sub{display:flex;align-items:center;gap:8px}
+#mode-emploi i{background:#ff2938;width:16px;height:16px;box-shadow:inset 0 0 0 4px #141417;border-radius:50%}
+#mode-emploi .clavier{font-size:13px;gap:9px;flex-wrap:wrap}
+#mode-emploi b{font:11px Code;padding:5px 8px;background:#e6e2d9;border-radius:3px;text-transform:uppercase}
+#mode-emploi b+b{margin-left:7px}
+#retour-visite{margin-top:auto;flex-shrink:0}
+.sheet:has(#carte) .kicker svg{fill:#e61a25}
+@media (max-width:670px){
+ #plan{margin:0}
+ #carte button{padding:9px;min-height:36px}
+ #aide{bottom:max(132px,calc(114px + env(safe-area-inset-bottom)));font-size:14px}
+}
+@media (max-width:380px){
+ nav #plan{font-size:0;gap:0;min-width:40px}
+ #carte button{font-size:13px;padding:8px}
+}
+@media(pointer:coarse),(max-width:560px){
+ .clavier{display:none}
+ .tactile{display:block}
+ #aide{left:calc(50% + 33px);line-height:1.55;border:0;border-left:3px solid #ff1d2e;border-radius:0 4px 4px 0;padding:7px 13px}
+}
+@media(max-height:520px){#aide{bottom:65px;font-size:12px;padding:6px 10px}}
+@media(prefers-reduced-motion:no-preference){
+ #aide{animation:bk-hint 6s ease both}
+ @keyframes bk-hint{0%,100%{opacity:0}10%,89%{opacity:1}}
+}
+/* Emballages : le paquet en volume et les trois vues de la canette */
+.emballage{display:grid;place-items:center;width:100%;height:clamp(250px,calc(100dvh - 400px),540px);border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#7d0f15 0%,#2c0709 48%,#0c0708 82%);container-type:size}
+.emballage.canette{background:radial-gradient(ellipse at 50% 34%,#5d7f8f 0%,#16242e 46%,#080b10 80%)}
+.emballage img{height:88cqh;width:auto;max-width:90cqw;object-fit:contain;filter:drop-shadow(0 18px 22px #000a);transition:transform .3s}
+.emballage .volume{--h:80cqh;--l:calc(var(--h)*.631);--p:calc(var(--h)*.227);position:relative;width:var(--l);height:var(--h);transform-style:preserve-3d;transform:perspective(1300px) rotateX(-7deg) rotateY(-27deg);transition:transform .45s}
+.emballage .volume i{position:absolute;display:block;background-size:100% 100%}
+.emballage .face{inset:0;background-image:url(media/emballages/paquet-face.webp);transform:translateZ(calc(var(--p)/2))}
+.emballage .tranche{top:0;left:calc((var(--l) - var(--p))/2);width:var(--p);height:var(--h);background-image:linear-gradient(#0005,#0005),url(media/emballages/paquet-tranche.webp);transform:rotateY(90deg) translateZ(calc(var(--l)/2))}
+.emballage .dessus{left:0;top:calc((var(--h) - var(--p))/2);width:var(--l);height:var(--p);background-image:url(media/emballages/paquet-dessus.webp);transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.emballage:hover .volume,.emballage:focus-visible .volume{transform:perspective(1300px) rotateX(-4deg) rotateY(-9deg)}
+.emballage:hover img,.emballage:focus-visible img{transform:rotate(3deg) scale(1.03)}
+@media(prefers-reduced-motion:reduce){.emballage img,.emballage .volume{transition:none}}

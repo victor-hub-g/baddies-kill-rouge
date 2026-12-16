@@ -1,0 +1,58 @@
+/* Édition de nuit */
+#basket-info{color:#72161a;background:#ffe4dd;border-left:3px solid #bf1721;padding:12px;font-size:14px}
+#pack-pin{position:absolute;top:73.3%;left:50%;transform:translate(-50%,-50%);background:#151314ee;border:1px solid #fff9;border-radius:4px;padding:7px 12px;color:#fff4df;box-shadow:0 3px 8px #0007;font:700 16px BK;letter-spacing:.055em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+#pack-pin span{color:#fa2931;font:16px Arial}
+#pack-pin:hover{background:#be111a}
+#pack-pin:hover span{color:white}
+.intro #pack-pin{visibility:hidden}
+#room:has(#guided) #pack-pin{top:calc(50% + min(37vw,20dvh))}
+@media(max-aspect-ratio:3/4) and (min-height:501px){#room:has(#guided) #pack-pin{top:max(86px,calc(50% - 48.4vw - 27px))}}
+@media(max-height:500px){#room:has(#guided) #pack-pin{left:72%;top:76%}}
+@media(max-aspect-ratio:3/4){#pack-pin{top:72%}}
+@media(max-height:500px){#pack-pin{top:68%;font-size:13px;padding:4px 8px}}
+@media(pointer:coarse){#pack-pin:after,#spots button.tarif:after{content:'';position:absolute;inset:-7px 0}}
+/* Un étui, son couvercle et le tirage sur des plans distincts */
+.sheet:has(#paquet){gap:13px;background:#110f10;color:#fff7e6;overflow:hidden}
+.sheet:has(#paquet) .bar{background:#110f10}
+.sheet:has(#paquet) .secondary{border-color:#ffffff45}
+.sheet:has(#paquet) .primary:not(.buy){background:#f9f0e2;color:#151112}
+#paquet{--pli:0deg;--recul:0%;--traction:0%;--angle:-6deg;--lueur:-80%;
+ display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;flex:1;min-height:290px;cursor:grab;
+ border:1px solid #ffffff20;background:repeating-linear-gradient(90deg,transparent 0 5px,#15030615 5px 6px),radial-gradient(ellipse at 42% 52%,#95222b,#3e0e15 57%,#1d0f11 90%)}
+#paquet.glisse{cursor:grabbing}
+#paquet:before,#paquet:after{content:'';position:absolute;top:49%;left:0;width:5%;height:2px;background:#fff7}
+#paquet:after{right:0;left:auto}
+.serie{position:absolute;top:15px;left:15px;font:10px Code,monospace;letter-spacing:.1em;color:#ffddce}
+.boite{position:relative;display:block;width:min(50%,clamp(88px,calc(30dvh - 92px),224px));aspect-ratio:2/3;transform:translateY(var(--recul)) rotate(var(--angle));filter:drop-shadow(14px 21px 14px #150309c7);font-size:min(clamp(13px,calc(4.35dvh - 13px),32px),6.2vw)}
+.fond,.rabat,.tirage,.etui{position:absolute;display:block;left:0;width:100%}
+.fond{inset:0;background:#211919;border:3px solid #e6d5bd;box-shadow:5px 0 #850e19,11px 1px #510916,12px 1px #f56362}
+.rabat{top:0;height:24%;background:linear-gradient(115deg,#ab0b18,#ef2130 52%,#a50512);transform-origin:top;transform:perspective(500px) rotateX(var(--pli));border-bottom:2px solid #ffebcf;z-index:3;display:grid;place-items:center;box-shadow:inset 0 2px #f8675c,0 4px 7px #0005}
+.rabat span{font:700 .61em BK;letter-spacing:.07em;color:#fff5da}
+.rabattu .rabat{z-index:0;background:linear-gradient(#8d765b,#ecdbc0 15%,#f4e3c9 85%,#d1af8e)}
+.rabattu .rabat span{visibility:hidden}
+.rabat:after{content:'';position:absolute;inset:0;transform:rotateX(180deg);backface-visibility:hidden;background:linear-gradient(#8d765b,#ecdbc0 15%,#f4e3c9 85%,#d1af8e)}
+.tirage{width:91%;left:4.5%;top:9%;transform:translateY(var(--traction)) rotate(-1deg);z-index:1}
+.tirage canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 4px #0005)}
+.etui{z-index:2;bottom:0;height:76%;background:linear-gradient(115deg,#fb2633,#ce0c18 57%,#a70411);border-top:1px solid #650711;border-bottom:3px solid #62080f;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 1px 0 #ffb692}
+.etui strong{font:italic 700 1.65em/.83 BK;text-align:left;letter-spacing:-.03em;transform:scaleX(1.04);text-shadow:1px 2px #76111c}
+.etui strong span{font:normal .69em/1 Arial;margin-left:.11em}
+.etui i{width:82%;height:5%;background:repeating-linear-gradient(-55deg,#fff1dc 0 6px,transparent 6px 12px);margin:10% auto 5%}
+.etui small{font:normal .36em Code,monospace;letter-spacing:.06em}
+.etui:after{content:'';inset:0;position:absolute;transform:translateX(var(--lueur));background:linear-gradient(115deg,transparent 15%,#fff5 40%,transparent 42% 55%,#fff2 57%,transparent 75%)}
+#paquet:not(.glisse) :is(.boite,.tirage,.rabat,.etui:after){transition:transform .47s cubic-bezier(.15,.83,.3,1)}
+.patte{position:absolute;bottom:6%;border:1px solid #fff8;border-radius:50%;width:35px;height:35px;display:grid;place-items:center;font:23px Arial}
+.ouvert .patte,.ouvert .serie{opacity:0}
+#geste{text-align:center;font:14px/1.5 Arial;color:#f8eadd}
+@media(max-height:620px){.sheet:has(#paquet){gap:9px}.sheet:has(#paquet) .end{gap:5px}.sheet:has(#paquet) .end button{min-height:42px;padding:7px}.boite{width:min(36%,88px);font-size:13px}}
+@media(prefers-reduced-motion:reduce){#paquet *{transition:none!important}}
+/* La caméra emprunte le même canvas et le même rendu que la visite */
+.cctv #world{filter:saturate(.3) contrast(1.14)}
+.cctv :is(#stick,#spots,#pack-pin,#near,#guide,footer,nav){visibility:hidden}
+#surveillance{position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#07121935 2px 3px),#061d2430;color:#fffae9;display:grid;align-content:space-between;padding:clamp(16px,4vw,48px);padding-top:max(env(safe-area-inset-top),4vh);padding-bottom:max(env(safe-area-inset-bottom),4vh);text-shadow:1px 2px 4px #000}
+.hud,.hud div,.actions{display:flex;align-items:center;gap:14px}
+.hud{justify-content:space-between;font:clamp(11px,1.9vw,22px) Code,monospace}
+.hud b:before{content:'';display:inline-block;width:.78em;height:.78em;background:#fa2430;border-radius:50%;margin-right:.6em}
+.actions{justify-content:center;gap:9px}
+.actions .pill{font-size:16px;padding:0 13px}
+#export04{background:#ba101a}
+@media(max-width:360px){.hud{gap:5px}.hud div{gap:6px}.actions .pill{font-size:14px}}

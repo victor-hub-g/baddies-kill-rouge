@@ -1,0 +1,100 @@
+'use strict';
+// Catalogue local. Un article hors décor peut se limiter à deux photos, sans GLB.
+// Les noms de fichiers et identifiants sont stables, l'ordre de la liste est libre.
+const catalogue=[
+ {id:'tee-noir',nom:'T-shirt noir',couleur:'Noir',prix:45,pose:'dos',modele:'tee-noir'},
+ {id:'tee-blanc',nom:'T-shirt blanc',couleur:'Blanc',prix:45,pose:'dos',modele:'tee-blanc'},
+ {id:'deb-blanc',nom:'Débardeur',couleur:'Blanc',prix:35,pose:'face',modele:'deb-blanc'}
+];
+const rayons={
+ // Les vêtements du mur de droite se regardent sans prix.
+ portants:['tee-noir','tee-blanc','deb-blanc'],
+ // Le prix s'ouvre depuis l'emballage : paquets au comptoir, canettes dans les frigos.
+ paquets:['tee-noir','tee-blanc'],
+ canettes:['deb-blanc','deb-blanc','deb-blanc']
+};
+const clips=[
+ {id:'prise',title:'De main en main',time:'00:07',desc:'Au comptoir',piece:null},
+ {id:'asphalte',title:'Feux arrière',time:'00:09',desc:'Mustang de nuit',piece:null},
+ {id:'regard',title:'Sans détour',time:'00:07',desc:'Le débardeur',piece:'deb-blanc'}
+];
+const statuts={demo:'Démo',disponible:'Disponible',dernieres_pieces:'Dernières pièces',archive:'Archive',bientot:'Bientôt'};
+const enVente=p=>!!p&&['demo','disponible','dernieres_pieces'].includes(p.statut);
+const tarif=p=>enVente(p)?p.prix+' €':p?statuts[p.statut]:'Indisponible';
+const miniature=p=>'media/'+p.photo+'-'+p.pose+'.webp';
+const codeValide=v=>typeof v==='string'&&/^[a-z][a-z0-9-]{0,62}$/.test(v)&&!['constructor','prototype'].includes(v);
+const tailleValide=s=>typeof s==='string'&&/^[A-Z0-9-]{1,6}$/.test(s);
+function indexer(liste){
+ const produits=new Map();
+ for(const p of liste){
+  const fiche={tailles:['S','M','L','XL'],statut:'demo',photo:p.id,...p};
+  if(!codeValide(p.id)||/^(radio|cart|door|secret|items|sticker|cam04|film\d+|can\d+|case\d+|pack\d+)$/.test(p.id)||
+     produits.has(p.id)||!codeValide(fiche.photo)||(p.modele&&!codeValide(p.modele))||
+     ![p.nom,p.couleur].every(v=>typeof v==='string'&&v.trim()&&!/[<>"&]/.test(v))||
+     !Object.hasOwn(statuts,fiche.statut)||!['dos','face'].includes(p.pose)||
+     !Number.isSafeInteger(p.prix)||p.prix<0||p.prix>99999||
+     !Array.isArray(fiche.tailles)||!fiche.tailles.length||!fiche.tailles.every(tailleValide)||
+     new Set(fiche.tailles).size!==fiche.tailles.length)throw Error('Fiche invalide ou identifiant en double');
+  produits.set(p.id,Object.freeze(fiche))
+ }
+ return produits
+}
+const pieces=indexer(catalogue);
+const emballages=new Map();
+for(const [type,ids] of [['pack',rayons.paquets],['case',rayons.paquets],['can',rayons.canettes]]){
+ ids.forEach((id,i)=>emballages.set(type+i,Object.freeze({type,id,code:type+i,limitee:type==='can'?null:['bleu','violet'][i]})))
+}
+if(!rayons.portants.length||new Set(rayons.portants).size!==rayons.portants.length||!rayons.portants.every(codeValide))throw Error('Emplacements distincts requis');
+if(rayons.paquets.length!==2||rayons.canettes.length!==3)throw Error('Deux côtés de paquets et trois frigos requis');
+for(const id of [...rayons.paquets,...rayons.canettes])if(!rayons.portants.includes(id))throw Error('Emballage sans pièce au mur');
+// Emballage qui donne le prix d'une pièce, par exemple pack0 ou can0.
+// Une variante de taille ou de série peut réutiliser un modèle déjà exposé.
+for(const p of pieces.values())if(p.emballage){
+ const source=pieces.get(emballages.get(p.emballage)?.id);
+ if(!source?.modele||p.modele!==source.modele||p.pose!==source.pose)throw Error('Modèle incompatible avec cet emballage')
+}
+const emballageDe=id=>pieces.get(id)?.emballage||
+ (rayons.paquets.includes(id)?'pack'+rayons.paquets.indexOf(id):
+ rayons.canettes[1]===id?'can1':rayons.canettes.includes(id)?'can'+rayons.canettes.indexOf(id):null);
+// Seul ce tableau conserve les positions du tag v5-pre-remaster, web/boutique.js.
+const legacyV2=Object.freeze(['veste-jean','tee-noir','tee-blanc','deb-blanc']);
+const cle='bk.rouge.v3';
+function restaurer(stock,produits){
+ let alerte='',memoire=false,lectureSeule=false;
+ const lignes=[],exclure=()=>alerte='Certaines lignes invalides ou indisponibles ont été retirées.';
+ let valeur,ancien;
+ try{
+  valeur=stock.getItem(cle);
+  ancien=valeur===null;
+  if(ancien)valeur=stock.getItem('bk.rouge.v2')
+ }catch{memoire=true}
+ if(valeur!==null&&!memoire){
+  try{
+   if(valeur.length>100000)throw Error();
+   const brut=JSON.parse(valeur);
+   const liste=ancien?brut:brut?.version===3?brut.lignes:null;
+   if(!Array.isArray(liste)||liste.length>1000)throw Error();
+   for(const l of liste){
+    if(!l||typeof l!=='object'||Array.isArray(l)){exclure();continue}
+    const id=ancien?(Number.isInteger(l.i)?legacyV2[l.i]:null):l.id;
+    const p=produits.get(id);
+    if(!enVente(p)||!p.tailles.includes(l.s)||!Number.isInteger(l.n)||l.n<1||l.n>99){exclure();continue}
+    const ligne=lignes.find(a=>a.id===id&&a.s===l.s);
+    if(ligne){
+     if(ligne.n+l.n>99)alerte='Quantité limitée à 99 par pièce et par taille.';
+     ligne.n=Math.min(99,ligne.n+l.n)
+    }else lignes.push({id:p.id,s:p.tailles.find(t=>t===l.s),n:l.n})
+   }
+  }catch{
+   // Une version inconnue reste en place pour permettre sa récupération.
+   alerte='Panier illisible. Les données d’origine sont conservées.';
+   lectureSeule=!ancien
+  }
+ }
+ // Une enveloppe v3 même vide bloque la réimportation. Un seul setItem, jamais d'écriture sur v2.
+ function ecrire(){
+  if(!memoire&&!lectureSeule)try{stock.setItem(cle,JSON.stringify({version:3,lignes}))}catch{memoire=true}
+ }
+ if(valeur!==null&&(ancien||alerte))ecrire();
+ return {lignes,ecrire,get message(){return [alerte,lectureSeule?'Format incompatible. Ce panier restera temporaire.':'',memoire?'Stockage indisponible. Panier temporaire.':''].filter(Boolean).join(' ')}}
+}
