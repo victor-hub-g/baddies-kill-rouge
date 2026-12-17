@@ -26,6 +26,10 @@
  #carte button{padding:9px;min-height:36px}
  #aide{bottom:max(132px,calc(114px + env(safe-area-inset-bottom)));font-size:14px}
 }
+@media (min-width:381px) and (max-width:415px){
+ nav .pill:not(#regard){font-size:14px;padding-inline:9px;gap:6px}
+ nav #plan{margin-left:5px}
+}
 @media (max-width:380px){
  nav #plan{font-size:0;gap:0;min-width:40px}
  #carte button{font-size:13px;padding:8px}
