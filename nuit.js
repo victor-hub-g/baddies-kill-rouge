@@ -155,6 +155,12 @@ async function ouvrirBoutique(){
   (window.villeBK?Promise.resolve():script('visite/ville'))
    .then(()=>scene===visit&&scene.chargerVille())
    .catch(()=>{performance.mark('rue-indisponible');console.warn('Vitrine sans décor extérieur')})
+   // Le mouvement des t-shirts passe en dernier. Sans lui, ils restent fixes.
+   .then(()=>{
+    if(scene!==visit||!scene.balancer||reduced.matches||navigator.connection?.saveData)return;
+    return script('visite/balancement').then(()=>scene===visit&&scene.balancer(window.BKbalancement))
+     .then(()=>performance.mark('tissu'))
+   }).catch(()=>{performance.mark('tissu-indisponible');console.warn('T-shirts fixes')})
  }
  if(skipped||reduced.matches)endIntro();
  else{
