@@ -38,7 +38,9 @@
  }
  for(const f of filtres)f.onclick=()=>choisir(f);
  choisir(filtres[0]);
- $('#marque').onclick=e=>{e.preventDefault();choisir(filtres[0])};
+ const marque=$('#marque');
+ let origine=entree;
+ marque.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();entrer(e)};
  $('#panier-classique').onclick=()=>cart();
 
  // Une seule instance du kiosque. Les deux pages coexistent le temps du geste.
@@ -142,9 +144,10 @@
     decouvrir()
    }
   }
-  if(clavier)(visite?retour:entree).focus({preventScroll:true})
+  if(clavier)(visite?retour:origine).focus({preventScroll:true})
  }
- function entrer(){
+ function entrer(e){
+  origine=e?.currentTarget===marque?marque:entree;
   if(boutique.hidden||panel.open)return;
   history.pushState({depuisCatalogue:true},'','#kiosque');
   afficher()

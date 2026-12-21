@@ -5,16 +5,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="generator" content="Baddies Kill Kiosque 0.10">
+<meta name="generator" content="Baddies Kill Kiosque 0.11">
 <title>Baddies Kill — Collection 01 · Genève</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='black' /%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='white'%3EBK%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="boutique.css?bk=10">
-<link rel="stylesheet" href="minuit.css?bk=10">
-<link rel="stylesheet" href="rouge.css?bk=10">
-<link rel="stylesheet" href="prise.css?bk=10">
-<link rel="stylesheet" href="catalogue.css?bk=10">
-<link rel="stylesheet" href="edition.css?bk=10">
-<link rel="stylesheet" href="transition.css?bk=10">
+<link rel="stylesheet" href="boutique.css?bk=11">
+<link rel="stylesheet" href="minuit.css?bk=11">
+<link rel="stylesheet" href="rouge.css?bk=11">
+<link rel="stylesheet" href="prise.css?bk=11">
+<link rel="stylesheet" href="catalogue.css?bk=11">
+<link rel="stylesheet" href="edition.css?bk=11">
+<link rel="stylesheet" href="transition.css?bk=11">
 </head>
 <body class="catalogue">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -39,7 +39,7 @@
 </svg>
 <main id="shopfront" aria-label="Collection Baddies Kill">
  <header>
-   <h1><a href="#collection" id="marque" aria-label="Baddies Kill, toute la collection">BADDIES<br>KILL</a></h1>
+   <h1><a href="#kiosque" id="marque" class="passage-bk" aria-label="Baddies Kill — Visiter le kiosque"><span class="sigle-bk">BADDIES<br>KILL</span><span class="dest-bk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>Visiter</span></a></h1>
    <div id="categories" role="group" aria-label="Catégories">
     <button data-filter="tout" aria-pressed="true">Tout</button>
     <button data-filter="tee" aria-pressed="false">T-shirts</button>
@@ -47,17 +47,17 @@
    </div>
    <button id="panier-classique" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#bag"/></svg>Panier <span id="quantite" aria-live="polite">0</span></button>
  </header>
- <button id="entrer" aria-label="Visite 3D du kiosque Baddies Kill, Genève">
+ <button id="entrer" aria-label="Visiter le kiosque Baddies Kill, Genève">
    <img class="nuit" src="media/catalogue/nuit.webp" alt="">
    <picture class="trois-quarts">
-    <source media="(max-width: 580px)" srcset="media/catalogue/kiosque-mobile.webp">
-    <img src="media/catalogue/kiosque.webp" alt="" fetchpriority="high">
+    <source media="(max-width: 580px)" srcset="media/catalogue/kiosque-mobile.webp?bk=11">
+    <img src="media/catalogue/kiosque.webp?bk=11" alt="" fetchpriority="high">
    </picture>
    <img class="deb" src="media/catalogue/debardeur.webp" alt="">
    <span class="invitation">
     <span class="adresse">Genève, CH</span>
     <strong>Le kiosque</strong>
-    <span class="visite"><svg aria-hidden="true"><use href="#cube"/></svg> Visite 3D</span>
+    <span class="visite"><svg aria-hidden="true"><use href="#next"/></svg> Visiter</span>
    </span>
    <span class="balayer" aria-hidden="true"><svg class="back"><use href="#next"/></svg> <span>Glisser<span> à gauche</span></span></span>
  </button>
@@ -91,7 +91,7 @@
  <div class="edges"></div>
  <button id="skip" hidden>Passer <svg><use href="#next"/></svg></button>
  <nav aria-label="Boutique">
-   <button id="collection" class="pill" aria-label="Retour à la collection"><svg><use href="#grid"/></svg>Collection</button>
+   <button id="collection" class="passage-bk" aria-label="Baddies Kill — Retour à la collection"><span class="sigle-bk">BADDIES<br>KILL</span><span class="dest-bk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>Collection</span></button>
    <button id="plan" class="pill" aria-keyshortcuts="M" aria-haspopup="dialog" title="Plan de la boutique (M)">
     <svg viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zm6-2v15m8-12v15"/></svg>Plan
    </button>
@@ -116,14 +116,15 @@
 <section id="prise" hidden role="dialog" aria-modal="true" aria-labelledby="titre-prise"></section>
 <dialog id="panel" aria-labelledby="heading"></dialog>
 <noscript>Activez JavaScript pour ouvrir cette démo.</noscript>
-<script src="collection.js?bk=10"></script>
-<script src="rotation.js?bk=10"></script>
-<script src="boutique.js?bk=10"></script>
-<script src="comptoir.js?bk=10"></script>
-<script src="prise.js?bk=10"></script>
-<script src="nuit.js?bk=10"></script>
-<script src="plan.js?bk=10"></script>
-<script src="minuit.js?bk=10"></script>
-<script src="edition.js?bk=10"></script>
-<script src="catalogue.js?bk=10"></script>
+<script src="collection.js?bk=11"></script>
+<script src="rotation.js?bk=11"></script>
+<script src="boutique.js?bk=11"></script>
+<script src="comptoir.js?bk=11"></script>
+<script src="son.js?bk=11"></script>
+<script src="prise.js?bk=11"></script>
+<script src="nuit.js?bk=11"></script>
+<script src="plan.js?bk=11"></script>
+<script src="minuit.js?bk=11"></script>
+<script src="edition.js?bk=11"></script>
+<script src="catalogue.js?bk=11"></script>
 </body></html>

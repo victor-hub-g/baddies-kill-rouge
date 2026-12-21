@@ -85,6 +85,7 @@ function ficheStudio(p,back,choix){
     <input type="range" min="0" max="1000" value="0" class="derouler" aria-label="Avancer ou reculer le déballage">`;
    const v=stage.querySelector('video'),replay=stage.querySelector('.rejouer'),btn=replay.querySelector('span'),slider=stage.querySelector('input');
    v.muted=true;
+   const piste=sonBK.film(v,can?'can':'case');
    let terminee=false;
    const maj=()=>{
     if(v.ended)terminee=true;
@@ -99,6 +100,7 @@ function ficheStudio(p,back,choix){
     if(terminee&&!v.hasAttribute('src')){serieStudio(p,true);terminee=false}
    });
    const demarrer=()=>{
+    piste.activer();
     if(v.ended||v.currentTime>=v.duration-.03){terminee=false;v.src=serieStudio(p,true)+'.mp4'}
     v.play().catch(maj)
    };
@@ -113,6 +115,7 @@ function ficheStudio(p,back,choix){
    const position=e=>can?-e.clientY:e.clientX;
    v.onpointerdown=e=>{
     if(geste||!e.isPrimary||e.button!==0)return;
+    piste.activer();
     geste={id:e.pointerId,x:position(e),lecture:!v.paused,temps:v.currentTime,actif:false};
     v.setPointerCapture(e.pointerId)
    };

@@ -15,7 +15,7 @@ const rayons={
 };
 const clips=[
  {id:'prise',title:'De main en main',time:'00:07',desc:'Au comptoir',piece:null},
- {id:'asphalte',title:'Feux arrière',time:'00:09',desc:'Mustang de nuit',piece:null},
+ {id:'asphalte',title:'Baddies Kill',time:'00:09',desc:'Collection 01',piece:null},
  {id:'regard',title:'Sans détour',time:'00:07',desc:'Le débardeur',piece:'deb-blanc'},
  {id:'surveillance',title:'Surveillance',time:'00:13',desc:'Archives du kiosque',piece:null}
 ];

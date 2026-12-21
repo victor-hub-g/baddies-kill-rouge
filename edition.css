@@ -138,3 +138,7 @@
 }
 .fiche-studio .stage .directions{top:calc(50% - 28px)}
 .fiche-studio .stage .turn-bar{height:36px}
+.son-bk{position:absolute;z-index:2;display:grid;place-items:center;top:10px;right:12px;width:40px;height:40px;color:#141414;background:#fffe;border:1px solid #0001;border-radius:50%}
+.son-bk:is(:hover,:focus-visible){color:white;background:#181818}
+#prise .son-bk{left:calc(max(env(safe-area-inset-left),var(--gap)) + 125px);top:calc(max(env(safe-area-inset-top),var(--gap)) + 3px);color:#fff;background:#110d10ed;border-color:#fff5}
+#prise .son-bk:hover{background:#bd1521}

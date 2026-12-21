@@ -1,7 +1,7 @@
 'use strict';
 // L'animation et le formulaire partagent une seule progression. Aucun prix avant l'étape finale.
 const priseUI=$('#prise');
-let priseEnCours=null,sonPli=null;
+let priseEnCours=null;
 {
  // Certains navigateurs livrent pointerup sans click après un touchcancel et une rotation.
  // Garder le clic natif prioritaire, y compris au clavier et avec un lecteur d'écran.
@@ -29,19 +29,6 @@ const gestes={
  case:{titre:'La cartouche',action:'Tire le tiroir',court:'Ouvrir la cartouche',aide:'Glisse vers la droite',fleche:'→',lieu:'Comptoir'},
  can:{titre:'La canette',action:'Lève la languette',court:'Ouvrir la canette',aide:'Tire vers le haut',fleche:'↑',lieu:'Cold Store'}
 };
-function clicMatiere(type){
- const a=sonPli;if(!a||a.state!=='running')return;
- const t=a.currentTime,metal=type==='can',d=metal?.32:.11;
- const source=a.createBufferSource(),tampon=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),samples=tampon.getChannelData(0);
- for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*Math.pow(1-i/samples.length,metal?2:4);
- const f=a.createBiquadFilter(),v=a.createGain();f.type='bandpass';f.frequency.value=metal?4300:type==='case'?850:1900;
- v.gain.value=.14;source.buffer=tampon;source.connect(f).connect(v).connect(a.destination);source.start();
- for(const freq of metal?[1370,2870]:[type==='case'?128:226]){
-  const n=a.createOscillator(),gain=a.createGain();n.frequency.value=freq;
-  gain.gain.setValueAtTime(metal?.022:.06,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.083);
-  n.connect(gain).connect(a.destination);n.start();n.stop(t+.09)
- }
-}
 function annulerPrise(){priseEnCours?.fin()}
 function emballage(code,point,id){
  if(priseEnCours||enSurveillance)return;
@@ -56,10 +43,9 @@ function emballage(code,point,id){
  if(intro)endIntro();
  const vue=visit,avant=document.activeElement,ctrl=new AbortController(),opts={signal:ctrl.signal};
  let vol=0,geste=0,cible=0,angle=0,butAngle=0,etat='approche',drag=null,ouvert=false,stop=false,taille=null,seul=false;
- let zone,refaire=true,trace=false,suivant=null,edition='rouge',inspecter=false,tilt=0;
+ let zone,refaire=true,suivant=null,edition='rouge',inspecter=false,tilt=0;
  let chrono=0,depart=0,retard=false,passer=false,tiltInitial=0,sansBoite=0;
  const horizontal=type==='case',limiteGeste=horizontal?.27:.21;
- const son=()=>{try{sonPli??=new AudioContext();if(sonPli.state==='suspended')sonPli.resume().catch(()=>{})}catch{}};
  const boite=priseUI;
  boite.innerHTML=`<div id="prise-espace" tabindex="0" role="button" aria-label="${def.action}. ${def.aide} ou appuie sur Entrée">
    <div id="indication"><span>${def.fleche}</span> ${def.aide}</div>
@@ -78,6 +64,7 @@ function emballage(code,point,id){
    </div>
   </div>
   <button id="ranger" aria-label="Ranger et revenir en boutique" class="pill">${icon('close')} <span>Ranger</span></button>`;
+ const piste=sonBK.session(type,boite,ctrl.signal),son=piste.activer;
  const espace=$('#prise-espace'),choix=$('#prise-choix'),barre=$('#barre-pli i'),action=$('#deballer');
  function mesure(){zone=espace.getBoundingClientRect();refaire=true}
  function phase(e){etat=e;boite.dataset.etat=e}
@@ -153,7 +140,7 @@ function emballage(code,point,id){
  }
  const debut=choix.firstElementChild,rail=barre.parentElement;
  function armer(){
-  phase('pret');trace=false;action.disabled=false;
+  phase('pret');action.disabled=false;
   espace.setAttribute('aria-label',def.action+'. '+def.aide+' ou appuie sur Entrée');
   choix.replaceChildren(debut,rail,action);taille=null;
   inspecter=false;tilt=0;
@@ -183,10 +170,8 @@ function emballage(code,point,id){
   for(const bouton of choix.querySelectorAll('button'))bouton.disabled=true
  }
  function avancement(t){
-  const precedent=geste;
   geste=Math.max(0,Math.min(1,t));
-  if(!trace&&geste>=.127&&precedent<.127){trace=true;clicMatiere(type)}
-  if(geste<.06)trace=false;
+  piste.suivre(geste);
   barre.style.transform='scaleX('+geste+')';refaire=true
  }
  action.onclick=ouvrir;
