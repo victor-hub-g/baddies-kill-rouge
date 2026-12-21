@@ -1,0 +1,15 @@
+Baddies Kill • Collection 01 • Kiosque 0.10
+
+Bases des vêtements 3D
+Mint — Oversized T-Shirt
+https://mint.gg/free-3d-models/oversized-t-shirt
+Mint — White Tank Top
+https://mint.gg/free-3d-models/white-tank-top
+
+Les deux géométries d’origine sont proposées sous CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Adaptations pour la collection Baddies Kill dans Blender et Three.js
+Maillage, plis, ourlets, éclairage, impression, mouvement et ouverture.
+
+La mention CC0 porte sur les bases Mint. Les illustrations, films et signes de la marque restent distincts. Voir aussi THREE-LICENSE.txt pour Three.js.

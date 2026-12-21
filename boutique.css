@@ -193,7 +193,7 @@ footer{align-items:center;z-index:3;gap:6px}
 }
 /* Série du frigo */
 /* Panoramas sans WebGL */
-#room:has(#guided){display:grid;place-items:center;background:radial-gradient(ellipse at center,#51120f,#0e0e10 68%)}
+#room:has(#guided){display:grid;place-items:center;background:radial-gradient(ellipse at center,#333439,#0e0e10 68%)}
 #guided{width:min(100vw,177.7778dvh);overflow-x:auto;scrollbar-width:none;touch-action:none;box-shadow:0 12px 64px #000a;cursor:grab}
 #guided:active{cursor:grabbing}
 #panorama{width:min(172vw,max(100%,108dvh));aspect-ratio:16/9;position:relative;background-size:cover;background-position:center}
@@ -290,15 +290,15 @@ nav{z-index:4}
 
 
 /* Ouverture du rideau sur la scène en cours de rendu */
-#entrance{position:fixed;inset:0;pointer-events:none;z-index:3;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 54%,#290608 0,#10090b 38%,#070709 75%);clip-path:inset(0 0)}
+#entrance{position:fixed;inset:0;pointer-events:none;z-index:3;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:#151516;clip-path:inset(0 0)}
 #entrance:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 4px,#0003 4px 5px);z-index:-1}
 .opening{font:700 clamp(38px,9vw,162px)/.95 BK,Impact,sans-serif;letter-spacing:-.03em;display:grid;gap:.22em;padding:.2em;color:#fcf5e8}
 .opening>div{display:flex;align-items:center;justify-content:center;gap:.14em;animation:mark-in .53s cubic-bezier(.22,.8,.25,1) both}
-.opening strong{font:inherit;transform:skewX(-11deg) scaleX(1.05);padding-inline:.135em;text-shadow:0 2px 25px #ffdbb724}
+.opening strong{font:inherit;transform:none;padding-inline:.135em;text-shadow:0 2px 25px #ffdbb724}
 .opening i{font:normal .43em/1 Arial;color:#ff2934;text-shadow:0 0 29px #ff001d77}
-.opening b{position:relative;display:block;margin:auto;width:89%;height:2px;background:#572022;overflow:hidden;transform:skewX(-11deg)}
+.opening b{position:relative;display:block;margin:auto;width:89%;height:2px;background:#572022;overflow:hidden;transform:none}
 .opening b:after{content:'';display:block;height:100%;width:100%;background:#ff2934;box-shadow:0 0 10px #f00;transform-origin:left;transform:scaleX(.89);animation:line-in 1.65s cubic-bezier(.19,.62,.18,1) both}
-#entrance:after{content:'';position:absolute;left:0;bottom:0;height:clamp(2px,.37vh,5px);width:100%;background:#ff142c;box-shadow:0 -4px 44px 6px #f00;opacity:0}
+#entrance:after{content:'';position:absolute;left:0;bottom:0;height:clamp(2px,.37vh,5px);width:100%;background:#efece3;opacity:0}
 .reveal #entrance{animation:raise .74s cubic-bezier(.8,0,.2,1) forwards}
 .reveal #entrance:after{opacity:1}
 .reveal .opening{animation:mark-out .38s ease-in both}
@@ -331,8 +331,7 @@ nav{z-index:4}
 
 /* Vue libre, vitrine de nuit et plateau du comptoir */
 #views{display:flex;gap:7px;align-items:center}
-#street{width:46px;padding:0}
-#street.active{color:white;background:#dd1226}
+#dock #street{width:auto}
 
 
 #spots button.lit{background:#d51121;border-color:#fff;box-shadow:0 0 0 4px #fc253655,0 0 30px #fc243844}
@@ -351,8 +350,34 @@ nav{z-index:4}
 #replier{height:36px;width:24px;color:#ddd}
 #replier svg{width:15px}
 @media(max-width:940px){#views #wideView{width:44px;padding:0}#wideView span{display:none}#near .choix{max-width:200px}}
-@media(max-width:745px){#views #street{width:37px;min-height:37px;position:absolute;bottom:calc(100% + 9px)}#near .choix{display:none}#near{bottom:calc(104px + env(safe-area-inset-bottom));gap:7px;padding:6px 9px;max-width:calc(100vw - 106px);left:calc(50% + 40px);border-radius:13px}#focusArticle{gap:9px}#focusArticle span{min-width:0}#focusArticle small{font-size:9px}#focusArticle strong,#focusArticle b{font-size:17px}#focusArticle i{width:28px;height:28px}#replier{width:20px}}
-@media(pointer:coarse){#views #street{position:fixed;left:var(--gap);top:calc(var(--gap) + 56px + env(safe-area-inset-top));bottom:auto!important;min-height:38px;width:38px}#near{bottom:calc(105px + env(safe-area-inset-bottom))}}
+@media(max-width:745px){#near .choix{display:none}#near{bottom:calc(104px + env(safe-area-inset-bottom));gap:7px;padding:6px 9px;max-width:calc(100vw - 106px);left:calc(50% + 40px);border-radius:13px}#focusArticle{gap:9px}#focusArticle span{min-width:0}#focusArticle small{font-size:9px}#focusArticle strong,#focusArticle b{font-size:17px}#focusArticle i{width:28px;height:28px}#replier{width:20px}}
+@media(pointer:coarse){#near{bottom:calc(105px + env(safe-area-inset-bottom))}}
 @media(max-width:540px){#views #wideView{width:37px}#focusArticle i{display:none}}
 @media(max-height:500px){#near{bottom:calc(67px + env(safe-area-inset-bottom));padding:5px 10px}#near .choix{display:none}#near .choix button{height:39px}}
 
+
+
+#shop #dock button{border:none;letter-spacing:.015em;box-shadow:none}
+#shop #dock button:not(.active):not(:hover){background:none;color:#fff}
+#shop #dock button.active,#shop #wideView.active{background:#f8f6f0;color:#141414}
+#shop .edges{background:linear-gradient(to bottom,#09070a4a,transparent 13%,transparent 80%,#07060b7d)}
+@media(max-width:910px){
+ #shop #dock button{padding-inline:13px;font-size:15px;gap:5px}
+ #shop #soon span{display:none}
+ #shop #soon{width:44px;padding:0}
+}
+@media(max-width:720px){
+ #shop #dock button{padding-inline:11px;font-size:15px}
+ #shop #dock button svg{display:none}
+}
+@media(max-width:480px){
+ #shop footer{left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right))}
+ #shop #dock{width:calc(100% - 96px);max-width:365px;gap:0;padding:3px}
+ #shop #dock button{padding-inline:0;min-height:44px;flex:auto;font-size:clamp(12px,3.55vw,16px);letter-spacing:0}
+ #shop #views #wideView,#shop #soon{width:42px;min-width:42px;min-height:44px}
+}
+@media(max-width:350px){
+ #shop #dock{width:calc(100% - 84px)}
+ #shop #dock button{font-size:11.5px}
+ #shop #views #wideView,#shop #soon{width:38px;min-width:38px}
+}

@@ -6,8 +6,18 @@ function exporter(surface,nom){
 }
 let enSurveillance=false,horloge,retour04;
 const ecran04=$('#surveillance');
+const changerCamera=$('#changer-camera');
+let numeroCamera=4;
+function choisirCamera(numero){
+ numeroCamera=numero;
+ visit.camera04(true,numero);
+ changerCamera.querySelector('b').textContent='CAM 0'+numero;
+ const nom=numero===4?'Passer à CAM 03 en hauteur':'Passer à CAM 04 sur le comptoir';
+ changerCamera.title=nom;changerCamera.setAttribute('aria-label',nom)
+}
+changerCamera.onclick=()=>choisirCamera(numeroCamera===4?3:4);
 function date04(){
- return new Date().toLocaleTimeString('fr-FR',{hour12:false})
+ return new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich',hour12:false})
 }
 function ouvrirCamera(){
  if(!visit?.camera04||enSurveillance)return;
@@ -15,7 +25,7 @@ function ouvrirCamera(){
  if(panel.open)closePanel();
  enSurveillance=true;
  shop.inert=true;held.clear();shop.classList.add('cctv');
- visit.camera04(true);
+ choisirCamera(4);
  ecran04.hidden=false;
  const tick=()=>$('#surveillance time').textContent=date04();
  tick();horloge=setInterval(tick,1000);$('#sortir04').focus()
@@ -31,7 +41,9 @@ addEventListener('keydown',e=>{
  if(!enSurveillance)return;
  if(e.key==='Escape'){e.preventDefault();fermerCamera()}
  else if(e.key==='Tab'){
-  e.preventDefault();(document.activeElement===$('#sortir04')?$('#export04'):$('#sortir04')).focus()
+  e.preventDefault();
+  const boutons=[changerCamera,$('#sortir04'),$('#export04')];
+  boutons[(boutons.indexOf(document.activeElement)+(e.shiftKey?2:1))%3].focus()
  }else if(moves.includes(e.key.toLowerCase()))e.preventDefault()
 },true);
 $('#export04').onclick=()=>{
@@ -53,11 +65,11 @@ $('#export04').onclick=()=>{
    x.beginPath();x.moveTo(0,92);x.lineTo(0,0);x.lineTo(92,0);x.stroke();x.restore()
   }
   x.fillStyle='#fc2b32';x.beginPath();x.arc(112,126,17,0,Math.PI*2);x.fill();
-  x.fillStyle='#fff9ed';x.font='46px Code, monospace';x.fillText('CAM 04',156,142);
+  x.fillStyle='#fff9ed';x.font='46px Code, monospace';x.fillText('CAM 0'+numeroCamera,156,142);
   x.textAlign='right';x.fillText(date04(),980,142);
-  x.font='italic 700 126px BK, sans-serif';x.fillText('BADDIES KILL',988,1730);
+  x.font='700 126px BK, sans-serif';x.fillText('BADDIES KILL',988,1730);
   x.font='34px Code, monospace';x.fillText('N I G H T   S H O P    /    0 1',980,1799);
-  exporter(c,'BK-CAM04')
+  exporter(c,'BK-CAM0'+numeroCamera)
  })
 };
 // L'imprimé provient des deux masques de la collection déjà inclus dans le magasin.
@@ -103,9 +115,9 @@ function ouvrirPaquet(point){
   <button id="paquet" aria-label="Ouvrir le paquet de stickers" aria-expanded="false">
    <span class="serie">BK—01 &nbsp; / &nbsp; STICKER</span>
    <span class="boite">
-    <span class="fond"></span><span class="rabat"><span>★ &nbsp; ROUGE &nbsp; ★</span></span>
+    <span class="fond"></span><span class="rabat"><span>ROUGE</span></span>
     <span class="tirage"></span>
-    <span class="etui"><strong>BADDIES<br>KILL<span>★</span></strong>
+    <span class="etui"><strong>BADDIES<br>KILL</strong>
     <i></i><small>01 &nbsp; / &nbsp; ROUGE</small></span>
    </span>
    <span class="patte" aria-hidden="true">↑</span>
@@ -163,4 +175,37 @@ function ouvrirPaquet(point){
 $('#pack-pin').onclick=e=>{
  const r=e.currentTarget.getBoundingClientRect();ouvrirPaquet({x:r.x+r.width/2,y:r.y+r.height/2})
 };
-ouvrirBoutique()
+
+
+// Deux trouvailles de rayon. Aucune ligne de panier et aucune donnée envoyée.
+function billetOr(){
+ show('Genève',`<h2 id="heading">Le billet d’or</h2>
+  <div id="dorure"><canvas width="840" height="1160" aria-label="Sticker doré Baddies Kill"></canvas></div>
+  <p>Un sticker caché dans le chocolat suisse.</p>
+  <div class="end"><button class="primary" id="garder-or" disabled>Enregistrer le sticker</button>
+  <button class="secondary" id="ranger-or">Retour aux rayons</button></div>`);
+ const surface=$('#dorure canvas'),g=surface.getContext('2d'),save=$('#garder-or');
+ $('#ranger-or').onclick=closePanel;
+ (carte??=imprimer()).then(source=>{
+  if(!surface.isConnected)return;
+  g.drawImage(source,0,0);
+  const a=g.getImageData(0,0,840,1160),d=a.data;
+  for(let i=0;i<d.length;i+=4){
+   const x=(i/4)%840,y=Math.floor(i/3360);
+   const v=d[i]*.66+d[i+1]*.23+d[i+2]*.11;
+   const onde=Math.cos((x*.97+y*.63)/106);
+   const feuille=(.79+.18*onde+.03*Math.sin(x*114+y*71))*(v/255);
+   d[i]=12+feuille*295;d[i+1]=10+feuille*236;d[i+2]=7+feuille*(120+onde*42)
+  }
+  g.putImageData(a,0,0);
+  save.disabled=false;save.onclick=()=>exporter(surface,'Baddies-Kill-Geneve-Or')
+ }).catch(()=>{carte=null;save.textContent='Sticker indisponible'})
+}
+function minuitGeneve(){
+ show('Genève &nbsp; / &nbsp; 00 h 00',`<h2 id="heading">La sortie du kiosque</h2>
+  <video class="screen" loop controls playsinline muted src="media/films/minuit.mp4"></video>
+  <div class="end"><button class="primary" id="ranger-montre">Retour aux rayons</button></div>`);
+ $('#ranger-montre').onclick=closePanel;
+ const film=panel.querySelector('video');film.muted=true;
+ if(!reduced.matches)film.play().catch(()=>{})
+}

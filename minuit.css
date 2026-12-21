@@ -34,7 +34,7 @@
 .tirage{width:91%;left:4.5%;top:9%;transform:translateY(var(--traction)) rotate(-1deg);z-index:1}
 .tirage canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 4px #0005)}
 .etui{z-index:2;bottom:0;height:76%;background:linear-gradient(115deg,#fb2633,#ce0c18 57%,#a70411);border-top:1px solid #650711;border-bottom:3px solid #62080f;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 1px 0 #ffb692}
-.etui strong{font:italic 700 1.65em/.83 BK;text-align:left;letter-spacing:-.03em;transform:scaleX(1.04);text-shadow:1px 2px #76111c}
+.etui strong{font:700 1.65em/.83 BK;text-align:left;letter-spacing:-.03em;transform:scaleX(1.04);text-shadow:1px 2px #76111c}
 .etui strong span{font:normal .69em/1 Arial;margin-left:.11em}
 .etui i{width:82%;height:5%;background:repeating-linear-gradient(-55deg,#fff1dc 0 6px,transparent 6px 12px);margin:10% auto 5%}
 .etui small{font:normal .36em Code,monospace;letter-spacing:.06em}
@@ -47,12 +47,23 @@
 @media(prefers-reduced-motion:reduce){#paquet *{transition:none!important}}
 /* La caméra emprunte le même canvas et le même rendu que la visite */
 .cctv #world{filter:saturate(.3) contrast(1.14)}
-.cctv :is(#stick,#spots,#pack-pin,#near,#guide,footer,nav){visibility:hidden}
+.cctv :is(#stick,#spots,#pack-pin,#near,#guide,footer,nav),:is(.intro,.en-main) #cam-pin{visibility:hidden}
+#cam-pin{position:absolute;right:10px;transform:translateY(-50%);display:grid;place-items:center;min-height:44px;width:44px;border-radius:50%;border:1px solid #fff9;background:#101012df;box-shadow:0 2px 6px #0006;color:white;padding:0}
+#cam-pin svg{height:22px;width:22px}
 #surveillance{position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#07121935 2px 3px),#061d2430;color:#fffae9;display:grid;align-content:space-between;padding:clamp(16px,4vw,48px);padding-top:max(env(safe-area-inset-top),4vh);padding-bottom:max(env(safe-area-inset-bottom),4vh);text-shadow:1px 2px 4px #000}
 .hud,.hud div,.actions{display:flex;align-items:center;gap:14px}
 .hud{justify-content:space-between;font:clamp(11px,1.9vw,22px) Code,monospace}
 .hud b:before{content:'';display:inline-block;width:.78em;height:.78em;background:#fa2430;border-radius:50%;margin-right:.6em}
+#changer-camera{min-height:44px;display:flex;align-items:center;gap:10px;font:inherit;color:inherit;padding:0 12px;border-radius:25px;border:1px solid #fff8;background:#101012bc;white-space:nowrap}
+#changer-camera svg{width:17px;height:17px}
+#changer-camera:is(:hover,:focus-visible),#cam-pin:is(:hover,:focus-visible){background:#a50e19}
 .actions{justify-content:center;gap:9px}
 .actions .pill{font-size:16px;padding:0 13px}
 #export04{background:#ba101a}
 @media(max-width:360px){.hud{gap:5px}.hud div{gap:6px}.actions .pill{font-size:14px}}
+
+
+#dorure{display:grid;place-items:center;min-height:180px;background:#1f1b18}
+#dorure canvas{display:block;width:min(78%,37dvh);margin-block:20px;transform:rotate(-4deg);filter:drop-shadow(0 7px 10px #0006)}
+.sheet video.screen.archives{width:100%;height:auto;max-height:58dvh;aspect-ratio:16/9;object-fit:contain}
+.programme [data-film="surveillance"] img{object-position:25% center}

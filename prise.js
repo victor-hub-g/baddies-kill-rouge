@@ -42,15 +42,6 @@ function clicMatiere(type){
   n.connect(gain).connect(a.destination);n.start();n.stop(t+.09)
  }
 }
-function chocNeon(type){
- const a=sonPli;if(!a||a.state!=='running')return;
- for(const [f,d,v] of [[type==='case'?121:156,.22,.11],[type==='can'?1780:818,.115,.016]]){
-  const n=a.createOscillator(),gain=a.createGain(),t=a.currentTime;
-  n.frequency.value=f;n.frequency.exponentialRampToValueAtTime(f*.29,t+d);
-  gain.gain.value=.0001;gain.gain.exponentialRampToValueAtTime(v,t+.006);
-  gain.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(gain).connect(a.destination);n.start();n.stop(t+d+.01)
- }
-}
 function annulerPrise(){priseEnCours?.fin()}
 function emballage(code,point,id){
  if(priseEnCours||enSurveillance)return;
@@ -64,9 +55,9 @@ function emballage(code,point,id){
  panel.replaceChildren();
  if(intro)endIntro();
  const vue=visit,avant=document.activeElement,ctrl=new AbortController(),opts={signal:ctrl.signal};
- let vol=0,geste=0,cible=0,angle=0,butAngle=0,etat='approche',drag=null,ouvert=false,stop=false,taille=null;
+ let vol=0,geste=0,cible=0,angle=0,butAngle=0,etat='approche',drag=null,ouvert=false,stop=false,taille=null,seul=false;
  let zone,refaire=true,trace=false,suivant=null,edition='rouge',inspecter=false,tilt=0;
- let chrono=0,depart=0,frappe=-1,charge=0,retard=false,rebond=0,passer=false,tiltInitial=0;
+ let chrono=0,depart=0,retard=false,passer=false,tiltInitial=0,sansBoite=0;
  const horizontal=type==='case',limiteGeste=horizontal?.27:.21;
  const son=()=>{try{sonPli??=new AudioContext();if(sonPli.state==='suspended')sonPli.resume().catch(()=>{})}catch{}};
  const boite=priseUI;
@@ -74,7 +65,7 @@ function emballage(code,point,id){
    <div id="indication"><span>${def.fleche}</span> ${def.aide}</div>
   </div>
   <div id="prise-infos">
-   <div class="bord-bk"><span>★ &nbsp; BADDIES KILL</span><small>GENÈVE &nbsp; / &nbsp; CH</small></div>
+   <div class="bord-bk"><span>BADDIES KILL</span><small>GENÈVE &nbsp; / &nbsp; CH</small></div>
    <div class="papier-bk">
     <div class="trace-bk"><span>${def.lieu}</span><b id="edition">SÉRIE 01</b></div>
     <h2 id="titre-prise">${def.titre}</h2>
@@ -135,10 +126,12 @@ function emballage(code,point,id){
   $('#indication').innerHTML='↔ &nbsp; Glisse pour tourner';
   $('#titre-prise').textContent=p.nom;
   choix.innerHTML=`<div class="ligne-prix"><span>${p.couleur}</span><strong class="price">${tarif(p)}</strong></div>
+  ${choixFormat(p.id,seul)}
   <div class="sizes" role="group" aria-label="Taille">${p.tailles.map(t=>`<button aria-pressed="false">${t}</button>`).join('')}</div>
   <button id="ajout-prise" disabled class="primary">Choisir une taille</button>
   <div class="detail-prise"><button id="retourner">Retourner</button><button id="rejouer">Replier</button></div>`;
-  const ajouter=$('#ajout-prise');
+  const ajouter=$('#ajout-prise'),format=choix.querySelector('.format-achat');
+  if(format)format.onchange=()=>{seul=format.value==='seul';refaire=true};
   if(!enVente(p))ajouter.textContent=statuts[p.statut];
   for(const b of choix.querySelectorAll('.sizes button')){
    b.disabled=!enVente(p);
@@ -148,7 +141,7 @@ function emballage(code,point,id){
     ajouter.disabled=false;ajouter.innerHTML=icon('bag')+' Ajouter au panier'
    }
   }
-  ajouter.onclick=()=>{if(etat==='piece'&&taille){const ok=add(p.id,taille);fin(()=>cart(ok?'':limite))}};
+  ajouter.onclick=()=>{if(etat==='piece'&&taille){const ok=add(p.id,taille,1,seul);fin(()=>cart(ok?'':limite))}};
   $('#retourner').onclick=()=>butAngle+=Math.PI;
   $('#rejouer').onclick=()=>{
    drag=null;ouvert=false;cible=0;tilt=0;butAngle=0;phase('repli');
@@ -185,7 +178,7 @@ function emballage(code,point,id){
  function ouvrir(){
   if(etat!=='pret'||drag)return;
   inspecter=false;butAngle=0;tiltInitial=tilt;passer=false;
-  chrono=0;depart=Math.min(geste,.52);frappe=-1;charge=0;retard=false;
+  chrono=0;depart=Math.min(geste,.52);retard=false;
   son();cible=1;phase('ouverture');
   for(const bouton of choix.querySelectorAll('button'))bouton.disabled=true
  }
@@ -230,7 +223,7 @@ function emballage(code,point,id){
  addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();ranger();return}
   if(e.key==='Tab'){
-   const elems=[espace,...boite.querySelectorAll('button:not(:disabled):not([inert] *)')];
+   const elems=[espace,...boite.querySelectorAll(':is(button,select):not(:disabled):not([inert] *)')];
    const k=elems.indexOf(document.activeElement);
    e.preventDefault();elems[(k+(e.shiftKey?-1:1)+elems.length)%elems.length]?.focus();return
   }
@@ -264,50 +257,33 @@ function emballage(code,point,id){
     vol=calme?1:Math.min(1,vol+dt/.48);change=true;
     if(vol>=1)mur?consulter():armer()
    }
-   // Le ticket peut déjà servir pendant que les derniers éclats retombent.
-   const finEclat=etat==='piece'&&frappe>=0&&frappe<1;
-   if((etat==='ouverture'||finEclat)&&!calme){
-    // Retenue, détente, arrêt sur impact puis dépliage et retour élastique.
-    const limitee=edition==='bleu'||edition==='violet';
-    const choc=limitee?.413:.305,finPause=choc+(limitee?.11:.087);
-    const fin=finPause+.396;
-    chrono=passer?2:chrono+Math.min(dt,.045);
-    const t=chrono,rampe=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
-    if(!finEclat)tilt=tiltInitial*(1-rampe(0,.22));
-    charge=rampe(0,choc-.055)**1.35*(1-rampe(choc-.055,choc));
-    const a=rampe(0,choc-.055),b=rampe(choc-.055,choc);
-    if(finEclat)geste=1;
-    else if(t<choc)avancement(depart+(Math.max(depart,.221)-depart)*a+(.55-Math.max(depart,.221))*b*b);
-    else if(t<finPause)avancement(.55);
-    else avancement(.55+.45*(1-(1-rampe(finPause,fin))**2));
-    if(t>=choc&&!retard){
-     retard=true;chocNeon(type);
-     boite.querySelector('#prise-infos').animate([{transform:'translateY(0)'},{transform:'translateY(5px) rotate(.65deg)',offset:.23},{transform:'translateY(0)'}],{duration:280})
-    }
-    const age=t-finPause;
-    frappe=t<choc?-1:t<finPause?.068:Math.min(1,.068+age/.645);
-    const q=rampe(fin-.19,fin+.25);
-    rebond=Math.sin(q*Math.PI*2.15)*Math.sin(q*Math.PI)*(1.08-.8*q);
-    if(finEclat&&frappe===1){frappe=-1;rebond=0}
-    change=true
+   if(etat==='ouverture'&&!calme){
+    chrono+=Math.min(.056,dt);tilt=tiltInitial*(1-Math.min(1,chrono/.28));
+    const t=passer?1:Math.min(1,depart+chrono/(type==='can'?2.78:2.65));
+    avancement(t);retard=t>.43;change=true
    }else if(!drag&&geste!==cible){
-    const vitesse=cible?1/.75:1/.32;
+    const vitesse=etat==='pret'?1/.32:1/.86;
     const t=calme?cible:geste+Math.sign(cible-geste)*Math.min(Math.abs(cible-geste),vitesse*dt);
     avancement(t);change=true
    }
-   if((etat!=='ouverture'&&!finEclat)||calme){frappe=-1;charge=rebond=0;if(calme&&etat==='ouverture')tilt=0}
+   if(calme&&etat==='ouverture')tilt=0;
    if(angle!==butAngle){
     angle=calme||Math.abs(angle-butAngle)<.003?butAngle:angle+(butAngle-angle)*(1-Math.exp(-dt*12));change=true
    }
    if(etat==='retour'&&!geste){
     vol=calme?0:Math.max(0,vol-dt/.36);change=true;
     if(!vol){fin(suivant);return null}
-   }else if(etat==='ouverture'&&geste>=.975&&(calme||retard)){
+   }else if(etat==='ouverture'&&geste>=.9999&&(calme||retard)){
     avancement(1);montrer();change=true
    }
    else if(etat==='repli'&&!geste){armer();change=true}
+   const seulEnMain=seul&&etat==='piece'?1:0;
+   if(sansBoite!==seulEnMain){
+    sansBoite=calme?seulEnMain:sansBoite+Math.sign(seulEnMain-sansBoite)*Math.min(dt/.26,Math.abs(seulEnMain-sansBoite));
+    change=true
+   }
    change=change||refaire;refaire=false;
-   return {vol,geste,angle,tilt,zone,change,frappe,charge,rebond}
+   return {vol,geste,angle,tilt,zone,change,sansBoite}
   }
  };
  priseEnCours=animation;held.clear();shop.inert=true;shop.classList.add('en-main');

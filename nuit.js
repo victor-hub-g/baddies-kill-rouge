@@ -2,21 +2,36 @@
 const domRoom=$('#room'),canvas=$('#world');
 let visit,live=false,route='home';
 $('#soon').setAttribute('aria-label','Films de campagne');
+const archivesBK=[
+ {id:'court',title:'Le kiosque',time:'00:30',desc:'Montage court'},
+ {id:'long',title:'La virée',time:'00:52',desc:'Version longue'},
+ {id:'details',title:'Détails',time:'00:10',desc:'Plans rapprochés'}
+];
+function anciensFilms(){
+ show('BK TV &nbsp;/&nbsp; Archives',`<h2 id="heading">Les anciens clips</h2><div class="programme">${archivesBK.map(f=>`<button class="teaser" data-film="${f.id}"><img src="media/films/${f.id}.webp" alt=""><div><h3>${f.title}</h3><span class="sub">${f.desc} · ${f.time}</span></div>${icon('play')}</button>`).join('')}</div><div class="end"><button id="recent">Films de campagne</button></div>`,()=>special());
+ all('.teaser').forEach(el=>el.onclick=()=>cinema(el.dataset.film));
+ $('#recent').onclick=()=>special()
+}
 function special(back){
  show('BK TV',`<h2 id="heading">Les films</h2><div class="programme">${clips.map((f,i)=>`<button class="teaser" data-film="${f.id}"><img src="media/films/${f.id}.webp" alt=""><div><h3>${f.title}</h3><span class="sub">${f.desc} · ${f.time}</span></div>${icon('play')}</button>`).join('')}</div>
- <div class="end"><button class="primary" id="watch04" ${visit?.camera04?'':'hidden'}>${icon('wide')} CAM 04 · Vue de surveillance</button><button class="secondary" id="available">Explorer la boutique ${icon('scope')}</button></div>`,back);
+ <div class="end"><button class="primary" id="watch04" ${visit?.camera04?'':'hidden'}>${icon('wide')} CAM 04 · Prendre une photo</button><button class="secondary" id="anciens">Anciens clips</button><button class="secondary" id="available">Explorer la boutique ${icon('scope')}</button></div>`,back);
  all('.teaser').forEach(el=>el.onclick=()=>cinema(el.dataset.film));
+ $('#anciens').onclick=anciensFilms;
  $('#watch04').onclick=ouvrirCamera;
  $('#available').onclick=()=>{closePanel();explore('home')}
 }
 function cinema(id){
- const f=clips.find(clip=>clip.id===id);if(!f)return;
+ const ancien=archivesBK.find(f=>f.id===id);
+ const f=ancien||clips.find(clip=>clip.id===id);if(!f)return;
+ const retour=ancien?anciensFilms:()=>special();
  const p=pieces.get(f.piece);
  show('BK TV &nbsp;/&nbsp; Boutique Rouge',`<div class="between"><h2 id="heading">${f.title}</h2><span class="sub">${f.time}</span></div>
- <video class="screen" muted controls playsinline preload="none" poster="media/films/${f.id}.webp" src="media/films/${f.id}.mp4"></video>
- <div class="end"><button class="primary" id="worn" ${p?'':'hidden'}>Voir la pièce du film ${icon('next')}</button><button id="film-list">Retour aux films</button></div>`,()=>special());
- const vid=$('.screen');vid.muted=true;vid.play().catch(()=>{});
- $('#worn').onclick=()=>article(f.piece,()=>cinema(id),false);$('#film-list').onclick=()=>special()
+ <video class="screen" loop muted controls playsinline preload="none" poster="media/films/${f.id}.webp" src="media/films/${f.id}.mp4"></video>
+ <div class="end">${id==='surveillance'&&visit?.camera04?'<button class="primary" id="photo-rayons">Photo du kiosque en 3D</button>':''}<button class="primary" id="worn" ${p?'':'hidden'}>Voir la pièce du film ${icon('next')}</button><button id="film-list">Retour aux films</button></div>`,retour);
+ if($('#photo-rayons'))$('#photo-rayons').onclick=ouvrirCamera;
+ const vid=$('.screen');if(id==='surveillance')vid.classList.add('archives');
+ vid.muted=true;vid.play().catch(()=>{});
+ $('#worn').onclick=()=>article(f.piece,()=>cinema(id),false);$('#film-list').onclick=retour
 }
 // Le prix se découvre en ouvrant l'emballage. Les vêtements du mur restent sans prix.
 const vuesCanette=[['face','Face'],['dos','Composition'],['tranche','Côté']];
@@ -53,7 +68,7 @@ function ancienEmballage(code,id,point){
  if($('#autre'))$('#autre').onclick=()=>emballage('pack'+(num+1)%rayons.paquets.length)
 }
 function screens(){
- if(live)visit.suspend(panel.open||document.hidden);
+ if(live)visit.suspend(panel.open||document.hidden||shop.hidden);
  if(document.hidden)panel.querySelector('video')?.pause()
 }
 addEventListener('scenechange',screens);
@@ -86,12 +101,16 @@ function selectThing(k,point){
  if(/^(pack|case|can)\d+$/.test(k))return emballage(k,point);
  if(/^film[0-2]$/.test(k))return cinema(clips[Number(k.at(-1))].id);
  switch(k){
+  case 'souvenir1':return billetOr();
+  case 'souvenir2':return minuitGeneve();
+  case 'retro':return anciensFilms();
+  case 'tele':return special();
   case 'cart':return cart();
   case 'items':return liste();
   case 'secret':return cinema('regard');
   case 'door':return help('Baddies Kill · Les portes vitrées sont fermées.');
   case 'sticker':return ouvrirPaquet(point);
-  case 'cam04':return ouvrirCamera();
+  case 'cam04':return cinema('surveillance');
   default:help('Pièce indisponible')
  }
 }
@@ -125,7 +144,7 @@ async function initRoom(){
  async function preparer(){
   await Promise.all([script('visite/donnees'),script('visite/portraits').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK'),document.fonts.load('12px Code')]);
   if(perdu)return perte;
-  return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,clips,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),total()+" €"]})
+  return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),total()+" €"]})
  }
  return Promise.race([preparer(),perte])
 }
@@ -134,7 +153,8 @@ async function ouvrirBoutique(){
   visit=await initRoom();
   domRoom.hidden=false;live=true;
   visit.start('home',0);
-  visit.suspend(false)
+  if(skipped)visit.finish?.();
+  screens()
  }catch(err){
   console.warn('Visite guidée',err.message);
   domRoom.hidden=false;live=true;visit=stillRoom();visit.start('counter')
@@ -173,14 +193,14 @@ async function ouvrirBoutique(){
  screens()
 }
 function explore(name){
- if(!live)return;
+ if(shop.hidden||!live)return;
  if(intro)endIntro();
  visit.go(name)
 }
 function auComptoir(){explore('counter')}
 all('[data-zone]').forEach(b=>b.onclick=()=>explore(b.dataset.zone));
 addEventListener('keydown',e=>{
- if(e.defaultPrevented||priseEnCours||enSurveillance||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(shop.hidden||e.defaultPrevented||priseEnCours||enSurveillance||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.key.toLowerCase();
  if(k==='m'&&live&&!e.repeat){e.preventDefault();ouvrirPlan();return}
  if(k==='escape'&&live){auComptoir();return}
@@ -188,16 +208,17 @@ addEventListener('keydown',e=>{
 });
 // Visite guidée sur les navigateurs où aucun contexte WebGL 2 n'est disponible.
 function stillRoom(){
+ $('#pack-pin').style.removeProperty('top');
  $('#spots').replaceChildren();
  performance.mark("guide");canvas.hidden=true;$('#stick').hidden=true;$('#regard').hidden=true;$('#near').hidden=true;
  const layer=document.createElement('div');layer.id='guided';domRoom.prepend(layer);
  const views=['cold','counter','rack','door','home'];let current='counter',start;
  const controls={
-   cold:[['can0','Canettes',25,48],['can1','Canettes',45,48],['can2','Canettes',76,48]],
-   counter:[...rayons.paquets.map((id,i)=>['pack'+i,pieces.get(id)?.nom||'Indisponible',[33,67][i],31]),['film0','Film 01',12,44],['film1','Film 02',88,44],['cart','Panier',79,70]],
-   home:[['can1','Canettes',12,49],['pack0','Paquets',41,32],[rayons.portants[1],'Vêtements',88,52],['cart','Panier',65,46],['film1','Film 02',71,43]],
-   rack:rayons.portants.map((id,i)=>[id,pieces.get(id)?.nom||'Indisponible',[27,49,71][i],55]),
-   door:[['film2','Film 03',92,32],['door','Entrée',50,46]]
+   cold:rayons.canettes.map((id,i)=>['can'+i,pieces.get(id)?.nom||'Canettes',[20,50,80][i],53]),
+   counter:[...rayons.paquets.map((id,i)=>['pack'+i,pieces.get(id)?.nom||'Indisponible',[37,62][i],39]),['cart','Panier',74,65]],
+   home:[['can1','Canettes',9,40],['pack0','Paquets',39,36],[rayons.portants[0],'Vêtements',91,44],['cart','Panier',64,46]],
+   rack:rayons.portants.map((id,i)=>[id,pieces.get(id)?.nom||'Indisponible',[23,50,77][i],58]),
+   door:[]
  };
  const track=document.createElement('div');track.id='panorama';
  layer.append(track);
@@ -213,7 +234,7 @@ function stillRoom(){
    const r=b.getBoundingClientRect();
    selectThing(b.dataset.id,{x:r.x+r.width/2,y:r.y+r.height/2})
   });
-  nav.children[1].textContent=({counter:'Comptoir',home:'Boutique',cold:'Canettes',rack:'Vêtements',door:'Jet d’eau'})[n];
+  nav.children[1].textContent=({counter:'Comptoir',home:'Boutique',cold:'Frigo',rack:'Présentoir',door:'Vitrine'})[n];
   center()
  }
  function slide(d){go(views[(views.indexOf(current)+d+views.length)%views.length])}
@@ -231,6 +252,6 @@ function stillRoom(){
  };
  layer.onpointercancel=()=>start=null;
  addEventListener('resize',()=>{if(live)center()});
- addEventListener('keydown',e=>{if(live&&!panel.open&&moves.includes(e.key.toLowerCase()))slide(['q','a','ArrowLeft','s','ArrowDown'].includes(e.key)?-1:1)});
+ addEventListener('keydown',e=>{if(!shop.hidden&&live&&!panel.open&&moves.includes(e.key.toLowerCase()))slide(['q','a','ArrowLeft','s','ArrowDown'].includes(e.key)?-1:1)});
  return {go,start:go,suspend(){}}
 }

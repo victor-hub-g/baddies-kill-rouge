@@ -56,3 +56,10 @@
 .emballage:hover .volume,.emballage:focus-visible .volume{transform:perspective(1300px) rotateX(-4deg) rotateY(-9deg)}
 .emballage:hover img,.emballage:focus-visible img{transform:rotate(3deg) scale(1.03)}
 @media(prefers-reduced-motion:reduce){.emballage img,.emballage .volume{transition:none}}
+@media(pointer:fine){#spots[data-vue=rack] .article-3d:not(:hover,:focus-visible) span{display:none}}
+#spots:is([data-vue=rack],[data-vue=cold]) .article-3d span{display:block;top:calc(100% + 5px);font-size:15px;letter-spacing:.03em;padding:4px 8px;text-transform:none;pointer-events:none}
+@media(max-width:670px){
+ #spots:is([data-vue=rack],[data-vue=cold]) .article-3d span{font-size:clamp(11px,3.35vw,14px);padding:4px 6px}
+ #spots .article-3d{width:32px;height:32px}
+ #spots .article-3d::after{position:absolute;content:'';inset:-6px}
+}

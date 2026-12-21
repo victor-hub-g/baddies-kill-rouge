@@ -16,7 +16,8 @@ const rayons={
 const clips=[
  {id:'prise',title:'De main en main',time:'00:07',desc:'Au comptoir',piece:null},
  {id:'asphalte',title:'Feux arrière',time:'00:09',desc:'Mustang de nuit',piece:null},
- {id:'regard',title:'Sans détour',time:'00:07',desc:'Le débardeur',piece:'deb-blanc'}
+ {id:'regard',title:'Sans détour',time:'00:07',desc:'Le débardeur',piece:'deb-blanc'},
+ {id:'surveillance',title:'Surveillance',time:'00:13',desc:'Archives du kiosque',piece:null}
 ];
 const statuts={demo:'Démo',disponible:'Disponible',dernieres_pieces:'Dernières pièces',archive:'Archive',bientot:'Bientôt'};
 const enVente=p=>!!p&&['demo','disponible','dernieres_pieces'].includes(p.statut);
@@ -59,6 +60,8 @@ const emballageDe=id=>pieces.get(id)?.emballage||
 // Seul ce tableau conserve les positions du tag v5-pre-remaster, web/boutique.js.
 const legacyV2=Object.freeze(['veste-jean','tee-noir','tee-blanc','deb-blanc']);
 const cle='bk.rouge.v3';
+const formatDe=id=>id==='deb-blanc'?'Canette':id==='tee-noir'||id==='tee-blanc'?'Cartouche':null;
+const formule=(id,seul)=>seul||!formatDe(id)?'Vêtement seul':formatDe(id)+' + goodies';
 function restaurer(stock,produits){
  let alerte='',memoire=false,lectureSeule=false;
  const lignes=[],exclure=()=>alerte='Certaines lignes invalides ou indisponibles ont été retirées.';
@@ -79,11 +82,13 @@ function restaurer(stock,produits){
     const id=ancien?(Number.isInteger(l.i)?legacyV2[l.i]:null):l.id;
     const p=produits.get(id);
     if(!enVente(p)||!p.tailles.includes(l.s)||!Number.isInteger(l.n)||l.n<1||l.n>99){exclure();continue}
-    const ligne=lignes.find(a=>a.id===id&&a.s===l.s);
+    if(l.seul!==undefined&&typeof l.seul!=='boolean'){exclure();continue}
+    const seul=!!l.seul;
+    const ligne=lignes.find(a=>a.id===id&&a.s===l.s&&!!a.seul===seul);
     if(ligne){
      if(ligne.n+l.n>99)alerte='Quantité limitée à 99 par pièce et par taille.';
      ligne.n=Math.min(99,ligne.n+l.n)
-    }else lignes.push({id:p.id,s:p.tailles.find(t=>t===l.s),n:l.n})
+    }else lignes.push({id:p.id,s:p.tailles.find(t=>t===l.s),n:l.n,...(seul?{seul:true}:{})})
    }
   }catch{
    // Une version inconnue reste en place pour permettre sa récupération.

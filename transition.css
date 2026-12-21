@@ -1,0 +1,22 @@
+/* La collection reste au premier plan pendant que le kiosque apparaît derrière elle. */
+#shopfront.passage-kiosque,#shop.passage-kiosque{
+ display:block!important;
+ will-change:transform
+}
+#shopfront.passage-kiosque{
+ z-index:2;
+ box-shadow:12px 0 42px #0003
+}
+.passage-kiosque[hidden],.passage-kiosque[hidden] *{pointer-events:none!important}
+#collection{touch-action:pan-y pinch-zoom}
+#shop.continu #entrance{display:none}
+#shop.continu.intro footer{visibility:visible}
+#shop.continu:not(.intro) footer{animation:none}
+#apercu-kiosque{
+ position:absolute;
+ inset:0;
+ overflow:hidden;
+ background:#e9e6df url(media/catalogue/debardeur.webp) center 26% / cover;
+ pointer-events:none
+}
+#apercu-kiosque img{width:100%;height:100%;object-fit:cover;display:block}

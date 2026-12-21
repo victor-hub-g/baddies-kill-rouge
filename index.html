@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="theme-color" content="#100e0e">
-<title>Baddies Kill — Boutique Rouge · Visite 3D</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f4232b' d='M20 0l1 11h11L22 19l1 12-9-7-12 7 6-12-8-8h12z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="boutique.css">
-<link rel="stylesheet" href="minuit.css">
-<link rel="stylesheet" href="rouge.css">
-<link rel="stylesheet" href="prise.css">
-<link rel="preload" href="media/moteur.js" as="script">
-<link rel="preload" href="media/visite/donnees.js" as="script">
+<meta name="theme-color" content="#ffffff">
+<meta name="generator" content="Baddies Kill Kiosque 0.10">
+<title>Baddies Kill — Collection 01 · Genève</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='black' /%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='white'%3EBK%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="boutique.css?bk=10">
+<link rel="stylesheet" href="minuit.css?bk=10">
+<link rel="stylesheet" href="rouge.css?bk=10">
+<link rel="stylesheet" href="prise.css?bk=10">
+<link rel="stylesheet" href="catalogue.css?bk=10">
+<link rel="stylesheet" href="edition.css?bk=10">
+<link rel="stylesheet" href="transition.css?bk=10">
 </head>
-<body>
+<body class="catalogue">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <symbol id="bag" viewBox="0 0 24 24"><path d="M4 7.5h16l1.2 14H2.8zM8 10V6a4 4 0 1 1 8 0v4"/></symbol>
@@ -23,7 +24,6 @@
 <symbol id="replay" viewBox="0 0 24 24"><path d="M2 5v6h6M2 11a9.5 9.5 0 1 1 2.4 8"/><path d="m11 9 5 3.5-5 3.5z" fill="currentColor"/></symbol>
 <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M15 0l1 9h8l-8 5 1 9-7-5-9 5 5-9-6-5h9z"/></symbol>
 <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="wide" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5M8 12h8"/></symbol>
@@ -37,15 +37,49 @@
 <symbol id="radio-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
 </defs>
 </svg>
-<main id="shop" class="intro" aria-label="Baddies Kill, Boutique Rouge">
- <h1 class="sr">Baddies Kill — Boutique Rouge</h1>
+<main id="shopfront" aria-label="Collection Baddies Kill">
+ <header>
+   <h1><a href="#collection" id="marque" aria-label="Baddies Kill, toute la collection">BADDIES<br>KILL</a></h1>
+   <div id="categories" role="group" aria-label="Catégories">
+    <button data-filter="tout" aria-pressed="true">Tout</button>
+    <button data-filter="tee" aria-pressed="false">T-shirts</button>
+    <button data-filter="deb" aria-pressed="false">Débardeurs</button>
+   </div>
+   <button id="panier-classique" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#bag"/></svg>Panier <span id="quantite" aria-live="polite">0</span></button>
+ </header>
+ <button id="entrer" aria-label="Visite 3D du kiosque Baddies Kill, Genève">
+   <img class="nuit" src="media/catalogue/nuit.webp" alt="">
+   <picture class="trois-quarts">
+    <source media="(max-width: 580px)" srcset="media/catalogue/kiosque-mobile.webp">
+    <img src="media/catalogue/kiosque.webp" alt="" fetchpriority="high">
+   </picture>
+   <img class="deb" src="media/catalogue/debardeur.webp" alt="">
+   <span class="invitation">
+    <span class="adresse">Genève, CH</span>
+    <strong>Le kiosque</strong>
+    <span class="visite"><svg aria-hidden="true"><use href="#cube"/></svg> Visite 3D</span>
+   </span>
+   <span class="balayer" aria-hidden="true"><svg class="back"><use href="#next"/></svg> <span>Glisser<span> à gauche</span></span></span>
+ </button>
+ <section aria-labelledby="titre-selection">
+   <div class="edition">
+    <h2 id="titre-selection">Collection 01</h2>
+    <span id="resultats" aria-live="polite"></span>
+   </div>
+   <div id="produits"></div>
+ </section>
+ <div class="mentions">Démo · Prix et tailles fictifs</div>
+</main>
+<main id="shop" class="intro" aria-label="Baddies Kill, visite du kiosque" hidden>
+ <h1 class="sr">Baddies Kill — Le kiosque</h1>
  <div id="entrance" role="status" aria-label="Ouverture de la boutique">
-  <div class="opening"><div><i>★</i><strong>BADDIES KILL</strong><i>★</i></div><b></b></div>
+  <div class="opening"><div><strong>BADDIES KILL</strong></div><b></b></div>
  </div>
  <section id="room" aria-label="Visite libre" hidden>
    <canvas id="world" tabindex="0" aria-label="Approche la souris des bords ou glisse au doigt pour regarder. Clique au sol pour marcher. Utilise ZQSD ou les flèches."></canvas>
    <div id="spots"></div>
-   <button id="pack-pin" hidden><span>★</span> Stickers</button>
+   <button id="cam-pin" hidden aria-label="Moniteur de surveillance du comptoir"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/><circle cx="12" cy="11" r="3"/></svg></button>
+   <button id="pack-pin" hidden>Stickers</button>
    <section id="near" hidden aria-label="Sélection du comptoir"></section>
    <div id="stick" role="group" aria-label="Manette de déplacement"><span></span></div>
    <div id="guide" role="status"></div>
@@ -57,7 +91,7 @@
  <div class="edges"></div>
  <button id="skip" hidden>Passer <svg><use href="#next"/></svg></button>
  <nav aria-label="Boutique">
-   <button id="collection" class="pill"><svg><use href="#grid"/></svg>Collection</button>
+   <button id="collection" class="pill" aria-label="Retour à la collection"><svg><use href="#grid"/></svg>Collection</button>
    <button id="plan" class="pill" aria-keyshortcuts="M" aria-haspopup="dialog" title="Plan de la boutique (M)">
     <svg viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zm6-2v15m8-12v15"/></svg>Plan
    </button>
@@ -65,29 +99,31 @@
    <button id="basket" class="pill"><svg><use href="#bag"/></svg>Panier <span id="count" aria-live="polite">0</span></button>
  </nav>
  <footer>
-  <div id="views"><button id="wideView" data-zone="home" class="pill" aria-label="Vue large de la boutique" title="Vue large de la boutique"><svg><use href="#wide"/></svg><span>Vue large</span></button>
-  <button class="pill" id="street" data-zone="door" title="Voir le jet d’eau" aria-label="Voir la vitrine et le jet d’eau"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h14v17M12 4v17M9 12v2m6-2v2"/></svg></button></div>
+  <div id="views"><button id="wideView" data-zone="home" class="pill" aria-label="Vue large de la boutique" title="Vue large de la boutique"><svg><use href="#wide"/></svg><span>Vue large</span></button></div>
   <div id="dock">
-   <button data-zone="cold"><svg><use href="#ice"/></svg>Canettes</button>
+   <button id="street" data-zone="door" title="Voir la vitrine et le jet d’eau"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h14v17M12 4v17M9 12v2m6-2v2"/></svg>Vitrine</button>
    <button data-zone="counter"><svg><use href="#counter"/></svg><span>Comptoir</span></button>
-   <button data-zone="rack"><svg><use href="#rack"/></svg>Vêtements</button>
+   <button data-zone="rack"><svg><use href="#rack"/></svg>Présentoir</button>
+   <button data-zone="cold"><svg><use href="#ice"/></svg>Frigo</button>
   </div>
   <button id="soon" class="pill"><svg><use href="#play"/></svg><span>Films</span></button>
  </footer>
 </main>
 <section id="surveillance" aria-label="Caméra de surveillance de la boutique" hidden>
- <div class="hud"><div><b>CAM 04</b><time></time></div><span>BK &nbsp; / &nbsp; ROUGE</span></div>
+ <div class="hud"><div><button id="changer-camera" aria-label="Passer à la caméra en hauteur"><b aria-live="polite">CAM 04</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-5 5M3 8h18M8 11l-5 5 5 5m13-5H3"/></svg></button><time></time></div><span>BK &nbsp; / &nbsp; ROUGE</span></div>
  <div class="actions"><button id="sortir04" class="pill">Retour en boutique</button><button id="export04" class="pill">Photo 9:16</button></div>
 </section>
 <section id="prise" hidden role="dialog" aria-modal="true" aria-labelledby="titre-prise"></section>
 <dialog id="panel" aria-labelledby="heading"></dialog>
 <noscript>Activez JavaScript pour ouvrir cette démo.</noscript>
-<script src="collection.js"></script>
-<script src="rotation.js"></script>
-<script src="boutique.js"></script>
-<script src="comptoir.js"></script>
-<script src="prise.js"></script>
-<script src="nuit.js"></script>
-<script src="plan.js"></script>
-<script src="minuit.js"></script>
+<script src="collection.js?bk=10"></script>
+<script src="rotation.js?bk=10"></script>
+<script src="boutique.js?bk=10"></script>
+<script src="comptoir.js?bk=10"></script>
+<script src="prise.js?bk=10"></script>
+<script src="nuit.js?bk=10"></script>
+<script src="plan.js?bk=10"></script>
+<script src="minuit.js?bk=10"></script>
+<script src="edition.js?bk=10"></script>
+<script src="catalogue.js?bk=10"></script>
 </body></html>
