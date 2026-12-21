@@ -64,13 +64,14 @@ function emballage(code,point,id){
    </div>
   </div>
   <button id="ranger" aria-label="Ranger et revenir en boutique" class="pill">${icon('close')} <span>Ranger</span></button>`;
+ portesBK.kiosque(p,boite);
  const piste=sonBK.session(type,boite,ctrl.signal),son=piste.activer;
  const espace=$('#prise-espace'),choix=$('#prise-choix'),barre=$('#barre-pli i'),action=$('#deballer');
  function mesure(){zone=espace.getBoundingClientRect();refaire=true}
  function phase(e){etat=e;boite.dataset.etat=e}
  function fin(suite){
   if(stop)return;
-  stop=true;ctrl.abort();
+  stop=true;portesBK.fermer();ctrl.abort();
   try{vue.reposer()}finally{
    priseEnCours=null;held.clear();shop.inert=false;shop.classList.remove('en-main');
    boite.hidden=true;boite.replaceChildren();delete boite.dataset.etat;delete boite.dataset.uid;delete boite.dataset.serie;
@@ -206,6 +207,7 @@ function emballage(code,point,id){
  espace.onpointercancel=espace.onlostpointercapture=e=>relacher(e,true);
  espace.onclick=e=>{if(etat!=='retour'&&e.detail===0)ouvert?butAngle+=Math.PI:ouvrir()};
  addEventListener('keydown',e=>{
+  if(portesBK.active())return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();ranger();return}
   if(e.key==='Tab'){
    const elems=[espace,...boite.querySelectorAll(':is(button,select):not(:disabled):not([inert] *)')];

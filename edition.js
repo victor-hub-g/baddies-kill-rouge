@@ -70,6 +70,7 @@ function ficheStudio(p,back,choix){
    <div class="end"><button ${achat?'':'hidden'} disabled id="add" class="primary buy">Choisir une taille</button>${avis}</div>
   </div>
  </section>`,back);
+ portesBK.studio(p);
  const stage=panel.querySelector('.stage'),addButton=$('#add');
  let figerVolume;
  function presentation(view){
