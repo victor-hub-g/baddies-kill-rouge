@@ -4,6 +4,7 @@ function ouvrirPlan(){
  if(shop.hidden||!live||enSurveillance||panel.open)return;
  const pose=visit.pose?.();
  const zones=[
+  ['cafe','Café',65,61],['billets','Billets',330,61],
   ['counter','Comptoir',200,92],['cold','Frigo',53,180],
   ['rack','Présentoir',326,180],['home','Entrée',200,345],
   ['door','Vitrine',311,289]

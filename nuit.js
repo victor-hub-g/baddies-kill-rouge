@@ -212,8 +212,9 @@ function stillRoom(){
  $('#spots').replaceChildren();
  performance.mark("guide");canvas.hidden=true;$('#stick').hidden=true;$('#regard').hidden=true;$('#near').hidden=true;
  const layer=document.createElement('div');layer.id='guided';domRoom.prepend(layer);
- const views=['cold','counter','rack','door','home'];let current='counter',start;
+ const views=['cold','cafe','counter','billets','rack','door','home'];let current='counter',start;
  const controls={
+   cafe:[],billets:[],
    cold:rayons.canettes.map((id,i)=>['can'+i,pieces.get(id)?.nom||'Canettes',[20,50,80][i],53]),
    counter:[...rayons.paquets.map((id,i)=>['pack'+i,pieces.get(id)?.nom||'Indisponible',[37,62][i],39]),['cart','Panier',74,65]],
    home:[['can1','Canettes',9,40],['pack0','Paquets',39,36],[rayons.portants[0],'Vêtements',91,44],['cart','Panier',64,46]],
@@ -234,7 +235,7 @@ function stillRoom(){
    const r=b.getBoundingClientRect();
    selectThing(b.dataset.id,{x:r.x+r.width/2,y:r.y+r.height/2})
   });
-  nav.children[1].textContent=({counter:'Comptoir',home:'Boutique',cold:'Frigo',rack:'Présentoir',door:'Vitrine'})[n];
+  nav.children[1].textContent=({cafe:'Café',billets:'Billets',counter:'Comptoir',home:'Boutique',cold:'Frigo',rack:'Présentoir',door:'Vitrine'})[n];
   center()
  }
  function slide(d){go(views[(views.indexOf(current)+d+views.length)%views.length])}
