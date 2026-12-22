@@ -72,28 +72,22 @@ $('#export04').onclick=()=>{
   exporter(c,'BK-CAM0'+numeroCamera)
  })
 };
-// L'imprimé provient des deux masques de la collection déjà inclus dans le magasin.
-async function imprimer(){
- if(!window.BKdata)await script('visite/donnees');
- const [portrait,lettres]=await Promise.all(['portrait','lettres'].map(async nom=>{
-  const image=new Image();image.src=window.BKdata[nom+'.webp'];await image.decode();return image
- }));
- const c=document.createElement('canvas');c.width=840;c.height=1160;
- const x=c.getContext('2d'),creme='#faf3e6',noir='#121011';
- x.beginPath();x.roundRect(16,16,808,1128,43);x.fillStyle=creme;x.fill();
- x.fillStyle=noir;x.fillRect(48,48,744,1064);
- x.fillStyle='#ed1c29';x.fillRect(68,68,704,670);
- x.save();x.beginPath();x.rect(68,68,704,670);x.clip();
- x.drawImage(portrait,71,77,698,811);x.restore();
- x.fillStyle=creme;x.fillRect(68,756,704,336);
- const masque=document.createElement('canvas');masque.width=640;masque.height=294;
- const m=masque.getContext('2d');m.drawImage(lettres,0,0,640,294);
- m.globalCompositeOperation='source-in';m.fillStyle=noir;m.fillRect(0,0,640,294);
- x.drawImage(masque,100,777);
- x.fillStyle=creme;x.beginPath();x.moveTo(708,68);x.lineTo(772,68);x.lineTo(772,132);x.fill();
- return c
+// Les trois visuels de face de la collection, bord blanc de découpe compris.
+// Un seul dessin par couleur, commun à la 3D, au paquet guidé et à l'enregistrement.
+const tiragesBK={};
+function stickerBK(couleur){
+ return tiragesBK[couleur]??=(async()=>{
+  if(!window.BKstickers)await script('visite/stickers');
+  const image=new Image();image.src=window.BKstickers[couleur];await image.decode();
+  const c=document.createElement('canvas');c.width=840;c.height=1440;
+  const x=c.getContext('2d');
+  x.beginPath();x.roundRect(0,0,840,1440,44);x.fillStyle='#fffdf8';x.fill();
+  x.save();x.beginPath();x.roundRect(30,30,780,1380,22);x.clip();
+  x.drawImage(image,30,30,780,1380);x.restore();
+  return c
+ })().catch(e=>{delete tiragesBK[couleur];throw e})
 }
-let carte,bruit;
+let bruit;
 function froisser(){
  if(!window.AudioContext||document.hidden)return;
  try{
@@ -111,23 +105,24 @@ function froisser(){
  }catch{}
 }
 function ouvrirPaquet(point){
- show('Boutique Rouge &nbsp; / &nbsp; Série 01',`<h2 id="heading">Le paquet</h2>
+ show('Baddies Kill &nbsp; / &nbsp; Stickers',`<h2 id="heading">Le paquet</h2>
   <button id="paquet" aria-label="Ouvrir le paquet de stickers" aria-expanded="false">
-   <span class="serie">BK—01 &nbsp; / &nbsp; STICKER</span>
+   <span class="serie">3 STICKERS</span>
    <span class="boite">
-    <span class="fond"></span><span class="rabat"><span>ROUGE</span></span>
+    <span class="fond"></span><span class="rabat"><img alt="" src="media/emballages/paquet-face.webp"></span>
     <span class="tirage"></span>
-    <span class="etui"><strong>BADDIES<br>KILL</strong>
-    <i></i><small>01 &nbsp; / &nbsp; ROUGE</small></span>
+    <span class="etui"><img alt="" src="media/emballages/paquet-face.webp"></span>
    </span>
    <span class="patte" aria-hidden="true">↑</span>
   </button>
   <p id="geste" role="status">Glisse vers le haut ou touche le paquet.</p>
+  <div class="couleurs-bk" role="group" aria-label="Sticker" hidden><button class="violet">violet</button><button class="rouge">rouge</button><button class="bleu">bleu</button></div>
   <div class="end"><button id="sauver" class="primary buy" hidden>Enregistrer le sticker</button>
    <button id="ouvrir" class="primary">Ouvrir le paquet</button></div>`);
  depuisRayon(point);
  const zone=$('#paquet'),save=$('#sauver'),action=$('#ouvrir'),guide=$('#geste');
- let debut=null,position=0,ouvert=false,son=false,pret=false;
+ let debut=null,position=0,ouvert=false,son=false,pret=false,couleur='rouge';
+ const couleurs=panel.querySelector('.couleurs-bk'),nomCouleur=()=>'Sticker '+couleur;
  function afficher(v){
   position=Math.min(1,Math.max(0,v));
   const rabat=Math.min(1,position/.4),sortie=Math.max(0,(position-.4)/.6);
@@ -144,15 +139,22 @@ function ouvrirPaquet(point){
   zone.classList.toggle('ouvert',etat);afficher(etat?1:0);son=etat;
   zone.setAttribute('aria-expanded',String(etat));
   zone.setAttribute('aria-label',etat?'Ranger le sticker':'Ouvrir le paquet de stickers');
-  save.hidden=!etat||!pret;action.textContent=etat?'Ranger le sticker':'Ouvrir le paquet';
+  save.hidden=!etat||!pret;couleurs.hidden=!etat;action.textContent=etat?'Ranger le sticker':'Ouvrir le paquet';
   action.className=etat?'secondary':'primary';
-  guide.textContent=etat?'Sticker 01  /  Portrait':'Glisse vers le haut ou touche le paquet.'
+  guide.textContent=etat?nomCouleur():'Glisse vers le haut ou touche le paquet.'
  }
- (carte??=imprimer()).then(c=>{
-  if(!zone.isConnected)return;
-  zone.querySelector('.tirage').append(c);pret=true;save.hidden=!ouvert;
-  save.onclick=()=>exporter(c,'Baddies-Kill-Sticker-01')
- }).catch(()=>{carte=null;guide.textContent='Imprimé indisponible. Rouvre le paquet pour réessayer.';zone.disabled=action.disabled=true});
+ function tirer(choix){
+  couleur=choix;
+  for(const b of couleurs.children)b.setAttribute('aria-pressed',String(b.className===choix));
+  return stickerBK(choix).then(c=>{
+   if(!zone.isConnected||couleur!==choix)return;
+   zone.querySelector('.tirage').replaceChildren(c);pret=true;save.hidden=!ouvert;
+   if(ouvert)guide.textContent=nomCouleur();
+   save.onclick=()=>exporter(c,'Baddies-Kill-Sticker-'+choix)
+  }).catch(()=>{guide.textContent='Sticker indisponible. Rouvre le paquet pour réessayer.';if(!pret)zone.disabled=action.disabled=true})
+ }
+ for(const b of couleurs.children)b.onclick=()=>tirer(b.className);
+ tirer('rouge');
  zone.onpointerdown=e=>{
   if(debut||e.button!==0)return;
   zone.setPointerCapture(e.pointerId);debut={id:e.pointerId,y:e.clientY,d:0};
@@ -173,23 +175,23 @@ function ouvrirPaquet(point){
  action.onclick=()=>finir(!ouvert)
 }
 $('#pack-pin').onclick=e=>{
- const r=e.currentTarget.getBoundingClientRect();ouvrirPaquet({x:r.x+r.width/2,y:r.y+r.height/2})
+ const r=e.currentTarget.getBoundingClientRect();emballage('pack0',{x:r.x+r.width/2,y:r.y-14})
 };
 
 
-// Deux trouvailles de rayon. Aucune ligne de panier et aucune donnée envoyée.
+// Trois trouvailles de rayon. Aucune ligne de panier et aucune donnée envoyée.
 function billetOr(){
  show('Genève',`<h2 id="heading">Le billet d’or</h2>
-  <div id="dorure"><canvas width="840" height="1160" aria-label="Sticker doré Baddies Kill"></canvas></div>
+  <div id="dorure"><canvas width="840" height="1440" aria-label="Sticker doré Baddies Kill"></canvas></div>
   <p>Un sticker caché dans le chocolat suisse.</p>
   <div class="end"><button class="primary" id="garder-or" disabled>Enregistrer le sticker</button>
   <button class="secondary" id="ranger-or">Retour aux rayons</button></div>`);
  const surface=$('#dorure canvas'),g=surface.getContext('2d'),save=$('#garder-or');
  $('#ranger-or').onclick=closePanel;
- (carte??=imprimer()).then(source=>{
+ stickerBK('rouge').then(source=>{
   if(!surface.isConnected)return;
   g.drawImage(source,0,0);
-  const a=g.getImageData(0,0,840,1160),d=a.data;
+  const a=g.getImageData(0,0,840,1440),d=a.data;
   for(let i=0;i<d.length;i+=4){
    const x=(i/4)%840,y=Math.floor(i/3360);
    const v=d[i]*.66+d[i+1]*.23+d[i+2]*.11;
@@ -199,7 +201,7 @@ function billetOr(){
   }
   g.putImageData(a,0,0);
   save.disabled=false;save.onclick=()=>exporter(surface,'Baddies-Kill-Geneve-Or')
- }).catch(()=>{carte=null;save.textContent='Sticker indisponible'})
+ }).catch(()=>{save.textContent='Sticker indisponible'})
 }
 function minuitGeneve(){
  show('Genève &nbsp; / &nbsp; 00 h 00',`<h2 id="heading">La sortie du kiosque</h2>
@@ -208,4 +210,31 @@ function minuitGeneve(){
  $('#ranger-montre').onclick=closePanel;
  const film=panel.querySelector('video');film.muted=true;
  if(!reduced.matches)film.play().catch(()=>{})
+}
+// Le sachet de chips d'Abi. Un objet de décor : on le retourne, on le croque, il n'est pas en vente.
+function sachetChips(point){
+ show('Rayon salé',`<h2 id="heading">Chips Baddies Kill</h2>
+  <button id="sachet" aria-label="Croquer une chips"><span class="tour-chips"><img alt="Sachet de chips Baddies Kill, face" src="media/emballages/chips-face.webp"><img alt="Composition et effets secondaires" src="media/emballages/chips-dos.webp"></span></button>
+  <p id="croque" role="status">Touche le sachet pour en croquer une.</p>
+  <div class="end"><button class="primary" id="tourner-chips">Lire la composition</button><button class="secondary" id="ranger-chips">Retour aux rayons</button></div>`);
+ depuisRayon(point);
+ const zone=$('#sachet'),texte=$('#croque'),tourner=$('#tourner-chips');
+ const effets=['Confiance excessive : +10 %.','Paroles non filtrées : c’est parti.','Absence de remords confirmée.','Risque d’addiction : élevé. Encore une ?','Le sachet est vide. Fais comme si de rien n’était.'];
+ let n=0,dos=false;
+ zone.onclick=()=>{
+  texte.textContent=effets[n];n=(n+1)%effets.length;
+  froisser();
+  if(reduced.matches)return;
+  zone.firstElementChild.animate([{rotate:'0deg'},{rotate:'-3deg',scale:'.97'},{rotate:'2.4deg',scale:'1.02'},{rotate:'0deg'}],{duration:330,easing:'ease-out'});
+  for(let i=0;i<9;i++){
+   const c=document.createElement('i'),a=Math.PI*(1.12+.76*Math.random()),d=90+110*Math.random();
+   zone.append(c);
+   c.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},
+    {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${200*Math.random()}deg)`,opacity:1,offset:.45},
+    {transform:`translate(${Math.cos(a)*d*1.5}px,${Math.sin(a)*d+260}px) rotate(${500*Math.random()}deg)`,opacity:0}],
+    {duration:900+300*Math.random(),easing:'cubic-bezier(.2,.6,.5,1)'}).onfinish=()=>c.remove()
+  }
+ };
+ tourner.onclick=()=>{dos=!dos;zone.classList.toggle('dos',dos);tourner.textContent=dos?'Voir la face':'Lire la composition'};
+ $('#ranger-chips').onclick=closePanel
 }

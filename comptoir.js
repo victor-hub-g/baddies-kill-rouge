@@ -1,8 +1,9 @@
 'use strict';
 // Cette liste accepte aussi des capsules et des films sans modifier la scène 3D.
 // Ex. selectionComptoir.push({id:'film0',nom:'De main en main',visuel:'media/films/prise.webp',action:'Voir le film'}).
-const selectionComptoir=rayons.paquets.map((id,i)=>({p:pieces.get(id),i})).filter(a=>a.p)
- .map(({p,i})=>({id:'pack'+i,nom:p.nom,visuel:'media/emballages/paquet-face.webp',action:'Voir le paquet'}));
+const selectionComptoir=[{id:'pack0',nom:'Stickers',visuel:'media/emballages/paquet-face.webp',action:'Ouvrir le paquet'},
+ ...rayons.cartouches.map((id,i)=>({p:pieces.get(id),i})).filter(a=>a.p)
+ .map(({p,i})=>({id:'case'+i,nom:p.nom,visuel:miniature(p),action:'Ouvrir la cartouche'}))];
 function creerPlateau(){
  const el=$('#near');
  el.innerHTML=`<div class="choix" aria-label="Pièces" role="group"></div><button id="focusArticle"><span><small></small><strong></strong></span><i>${icon('next')}</i></button><button id="replier" aria-label="Replier la sélection">${icon('close')}</button>`;
@@ -25,6 +26,7 @@ function creerPlateau(){
  $('#focusArticle').onclick=()=>selectThing(selectionComptoir[current].id);
  $('#replier').onclick=()=>{fold=true;el.hidden=true};
  const update=(near,id)=>{
+  if(id==='pack1')id='pack0';
   if(!near){fold=false;el.hidden=true;return}
   if(fold||!buttons.length)return;
   if(el.hidden){

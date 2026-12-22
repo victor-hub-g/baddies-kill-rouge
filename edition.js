@@ -1,24 +1,9 @@
 'use strict';
 // L'animation est rendue avec les modèles du magasin et se lit même sans WebGL.
 const studioBase=p=>'media/catalogue/'+p.id;
-// La carte, son survol et la fiche décrivent la même édition.
-// Les trois vitrines ont des contenus distincts, brassés au chargement.
-const variantesStudio=new Map();
-const decalageStudio=Math.floor(Math.random()*4);
-function serieStudio(p,nouveau=false){
- const precedent=variantesStudio.get(p.id);
- let i=precedent??(decalageStudio+({'tee-noir':0,'deb-blanc':1,'tee-blanc':2}[p.id]||0))%4;
- if(nouveau){
-  i=(i+1+Math.floor(Math.random()*3))%4;
-  const carte=document.querySelector('#produits [data-piece="'+p.id+'"] .ensemble');
-  if(carte)carte.src=studioBase(p)+(i?'-'+i:'')+'-ouvert.webp'
- }
- variantesStudio.set(p.id,i);
- return studioBase(p)+(i?'-'+i:'')
-}
 function carteEdition(p,format){
  const dessin=format==='Cartouche'?'<path d="M2 7 15 4l7 3v10l-13 3-7-3ZM2 7l7 3 13-3M9 10v10M6 9l12-3"/>':'<ellipse cx="12" cy="4" rx="6" ry="2"/><path d="M6 4v2L5 8v10c0 4 14 4 14 0V8l-1-2V4M5 9c3 2 11 2 14 0"/>';
- return `<img class="ensemble" loading="lazy" src="${serieStudio(p)}-ouvert.webp" alt="">
+ return `<img class="ensemble" loading="lazy" src="${studioBase(p)}-ouvert.webp" alt="">
  <span class="format-studio"><svg aria-hidden="true" viewBox="0 0 24 24">${dessin}</svg>${format}</span>
  <span class="lecture">${icon('play')}<span>Déballer</span></span>`
 }
@@ -33,7 +18,7 @@ function animerCarte(b,p){
  function play(){
   if(lecteur||panel.open||reduced.matches||navigator.connection?.saveData)return;
   const v=lecteur=document.createElement('video');v.className='extrait';v.muted=true;v.playsInline=true;
-  v.setAttribute('aria-hidden','true');v.src=serieStudio(p)+'.mp4';
+  v.setAttribute('aria-hidden','true');v.src=studioBase(p)+'.mp4';
   v.onplaying=()=>v.classList.add('visible');
   // Garder le dernier photogramme jusqu'à la sortie du pointeur.
   cadre.prepend(v);v.play().catch(()=>{if(v===lecteur)stop()})
@@ -61,8 +46,8 @@ function ficheStudio(p,back,choix){
   <div class="commande">
    <div class="between"><h2 id="heading">${titre}</h2><span class="price">${tarif(p)}</span></div>
    <div class="formules" role="group" aria-label="Présentation de la commande">
-    <button data-format="edition"><strong>${complet}</strong><small>2 goodies surprise</small></button>
-    <button data-format="seul"><strong>${simple}</strong><small>Sans goodies</small></button>
+    <button data-format="edition"><strong>${complet}</strong><small>Dans son emballage</small></button>
+    <button data-format="seul"><strong>${simple}</strong><small>Sans emballage</small></button>
    </div>
    <div ${achat?'':'hidden'}><div class="between"><h3>Taille</h3><span class="sub">${p.couleur}</span></div>
     <div class="sizes" role="group" aria-label="Choisir la taille">${p.tailles.map(s=>`<button aria-pressed="false">${s}</button>`).join('')}</div>
@@ -81,32 +66,25 @@ function ficheStudio(p,back,choix){
   stop3D();stopPlayback();
   for(const b of panel.querySelectorAll('[data-side]'))b.setAttribute('aria-pressed',String(b.dataset.side===view));
   if(view==='ouverture'){
-   stage.innerHTML=`<video muted playsinline preload="auto" poster="${base}-ferme.webp" src="${serieStudio(p)}.mp4" aria-label="Déballage du ${titre}"></video>
+   stage.innerHTML=`<video muted playsinline preload="auto" poster="${base}-ferme.webp" src="${base}.mp4" aria-label="Déballage du ${titre}"></video>
     <button class="rejouer">${icon('play')}<span>Déballer</span></button>
     <input type="range" min="0" max="1000" value="0" class="derouler" aria-label="Avancer ou reculer le déballage">`;
    const v=stage.querySelector('video'),replay=stage.querySelector('.rejouer'),btn=replay.querySelector('span'),slider=stage.querySelector('input');
    v.muted=true;
    const piste=sonBK.film(v,can?'can':'case');
-   let terminee=false;
    const maj=()=>{
-    if(v.ended)terminee=true;
     slider.value=v.duration?Math.round(v.currentTime/v.duration*1000):0;
     btn.textContent=(v.ended||v.currentTime>=v.duration-.03)?'Rejouer':!v.paused?'Pause':v.currentTime>0?'Reprendre':'Déballer';
     replay.classList.toggle('lecture-active',!v.paused)
    };
    for(const event of ['timeupdate','playing','pause','ended','seeked'])v.addEventListener(event,maj);
-   // La formule reste indépendante du contenu tiré. Renouveler la
-   // vignette après une lecture complète, y compris à la fermeture.
-   v.addEventListener('emptied',()=>{
-    if(terminee&&!v.hasAttribute('src')){serieStudio(p,true);terminee=false}
-   });
    const demarrer=()=>{
     piste.activer();
-    if(v.ended||v.currentTime>=v.duration-.03){terminee=false;v.src=serieStudio(p,true)+'.mp4'}
+    if(v.ended||v.currentTime>=v.duration-.03)v.currentTime=0
     v.play().catch(maj)
    };
    v.onerror=()=>{if(stage.contains(v)&&v.hasAttribute('src')){
-    stage.innerHTML='<img class="repli" src="'+serieStudio(p)+'-ouvert.webp" alt="'+titre+' avec '+format.toLowerCase()+'">'
+    stage.innerHTML='<img class="repli" src="'+base+'-ouvert.webp" alt="'+titre+' avec '+format.toLowerCase()+'">'
    }};
    replay.onclick=()=>v.paused?demarrer():v.pause();
    // Tiroir à droite, languette vers le haut. Une fois saisi, le film suit le geste.

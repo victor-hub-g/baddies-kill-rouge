@@ -44,28 +44,27 @@ function depuisRayon(point){
   {transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.15,.8,.25,1)'})
 }
 function ancienEmballage(code,id,point){
+ if(code.startsWith('pack'))return ouvrirPaquet(point);
  const boisson=code.startsWith('can'),num=Number(code.at(-1));
- const p=pieces.get(id||(boisson?rayons.canettes:rayons.paquets)[num]);
+ const p=pieces.get(id||(boisson?rayons.canettes:rayons.cartouches)[num]);
  if(!p){help('Pièce indisponible');return}
- const long=code.startsWith('case'),nom=boisson?'La canette':long?'La cartouche':'Le paquet',retour=()=>emballage(code,null,p.id);
+ const nom=boisson?'La canette':'La cartouche',retour=()=>emballage(code,null,p.id);
  show(boisson?'Cold Store':'Comptoir',`<div class="between"><h2 id="heading">${nom}</h2></div>
- <button class="emballage ${boisson?'canette':'paquet'}" aria-label="Ouvrir ${nom.toLowerCase()}">${boisson?
+ <button class="emballage ${boisson?'canette':'cartouche'}" aria-label="Ouvrir ${nom.toLowerCase()}">${boisson?
   '<img src="media/emballages/canette-face.webp" alt="Canette Baddies Kill, face">':
-  long?`<span class="etui-guide">BADDIES KILL<small>${p.nom} · GENÈVE</small></span>`:
-  '<span class="volume"><i class="dessus"></i><i class="tranche"></i><i class="face"></i></span>'}</button>
+  '<img src="media/emballages/cartouche.webp" alt="Cartouche Baddies Kill">'}</button>
  ${boisson?`<div class="angles" role="group" aria-label="Vue de la canette">${vuesCanette.map(([v,t],k)=>`<button data-vue="${v}" aria-pressed="${!k}">${t}</button>`).join('')}</div>`:''}
- <div><h3>${p.nom}</h3><p class="sub">${boisson?'Dans la canette':long?'Dans la cartouche':'Dans le paquet'} · ${p.couleur}</p></div>
+ <div><h3>${p.nom}</h3><p class="sub">${boisson?'Dans la canette':'Dans la cartouche'} · ${p.couleur}</p></div>
  <div class="end"><button class="primary buy" id="deballer">Ouvrir ${nom.toLowerCase()} ${icon('next')}</button>
- ${boisson?'':p.id===emballages.get(code)?.id?`<button class="secondary" id="format">Voir ${long?'le paquet':'la cartouche'}</button><button class="secondary" id="autre">Voir l’autre t-shirt</button>`:''}${avis}</div>`);
+ ${boisson?'':p.id===emballages.get(code)?.id?`<button class="secondary" id="autre">Voir l’autre t-shirt</button>`:''}${avis}</div>`);
  depuisRayon(point);
- if($('#format'))$('#format').onclick=()=>emballage((long?'pack':'case')+num);
  const ouvrir=()=>article(p.id,retour);
  $('.emballage').onclick=ouvrir;$('#deballer').onclick=ouvrir;
  all('[data-vue]').forEach(b=>b.onclick=()=>{
   all('[data-vue]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
   const img=$('.emballage img');img.src='media/emballages/canette-'+b.dataset.vue+'.webp';img.alt='Canette Baddies Kill, '+b.textContent.toLowerCase()
  });
- if($('#autre'))$('#autre').onclick=()=>emballage('pack'+(num+1)%rayons.paquets.length)
+ if($('#autre'))$('#autre').onclick=()=>emballage('case'+(num+1)%rayons.cartouches.length)
 }
 function screens(){
  if(live)visit.suspend(panel.open||document.hidden||shop.hidden);
@@ -103,13 +102,14 @@ function selectThing(k,point){
  switch(k){
   case 'souvenir1':return billetOr();
   case 'souvenir2':return minuitGeneve();
+  case 'souvenir3':return sachetChips(point);
   case 'retro':return anciensFilms();
   case 'tele':return special();
   case 'cart':return cart();
   case 'items':return liste();
   case 'secret':return cinema('regard');
   case 'door':return help('Baddies Kill · Les portes vitrées sont fermées.');
-  case 'sticker':return ouvrirPaquet(point);
+  case 'sticker':return emballage('pack0',point);
   case 'cam04':return cinema('surveillance');
   default:help('Pièce indisponible')
  }
@@ -142,7 +142,7 @@ async function initRoom(){
   },{once:true})
  });
  async function preparer(){
-  await Promise.all([script('visite/donnees'),script('visite/portraits').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK'),document.fonts.load('12px Code')]);
+  await Promise.all([script('visite/donnees'),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK'),document.fonts.load('12px Code')]);
   if(perdu)return perte;
   return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),total()+" €"]})
  }
@@ -175,6 +175,9 @@ async function ouvrirBoutique(){
   (window.villeBK?Promise.resolve():script('visite/ville'))
    .then(()=>scene===visit&&scene.chargerVille())
    .catch(()=>{performance.mark('rue-indisponible');console.warn('Vitrine sans décor extérieur')})
+   // Articles détaillés d'abord : le premier clic doit répondre tout de suite.
+   .then(()=>{if(scene===visit&&!navigator.connection?.saveData)return scene.prechauffer?.()})
+   .catch(()=>console.warn('Articles chargés à la demande'))
    // Le mouvement des t-shirts passe en dernier. Sans lui, ils restent fixes.
    .then(()=>{
     if(scene!==visit||!scene.balancer||reduced.matches||navigator.connection?.saveData)return;
@@ -216,8 +219,8 @@ function stillRoom(){
  const controls={
    cafe:[],billets:[],
    cold:rayons.canettes.map((id,i)=>['can'+i,pieces.get(id)?.nom||'Canettes',[20,50,80][i],53]),
-   counter:[...rayons.paquets.map((id,i)=>['pack'+i,pieces.get(id)?.nom||'Indisponible',[37,62][i],39]),['cart','Panier',74,65]],
-   home:[['can1','Canettes',9,40],['pack0','Paquets',39,36],[rayons.portants[0],'Vêtements',91,44],['cart','Panier',64,46]],
+   counter:[['pack0','Stickers',37,39],...rayons.cartouches.map((id,i)=>['case'+i,pieces.get(id)?.nom||'Indisponible',[41,60][i],57]),['cart','Panier',74,65]],
+   home:[['can1','Canettes',9,40],['pack0','Stickers',39,36],[rayons.portants[0],'Vêtements',91,44],['cart','Panier',64,46]],
    rack:rayons.portants.map((id,i)=>[id,pieces.get(id)?.nom||'Indisponible',[23,50,77][i],58]),
    door:[]
  };

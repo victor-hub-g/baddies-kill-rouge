@@ -64,7 +64,7 @@ function liste(){
 window.tissus={};const promises=Object.create(null);
 function script(name){
  if(!promises[name])promises[name]=new Promise((resolve,reject)=>{
-  const s=document.createElement('script');s.src='media/'+name+'.js'+(location.protocol==='https:'?'?bk=13':'');
+  const s=document.createElement('script');s.src='media/'+name+'.js'+(location.protocol==='https:'?'?bk=14':'');
   s.onload=resolve;s.onerror=()=>{delete promises[name];reject(Error('Ressource indisponible'))};document.head.append(s)
  });
  return promises[name]
@@ -86,7 +86,7 @@ function article(id,back,vente=true,choix){
  <div ${achat?'':'hidden'}>${achat?choixFormat(id,choix?.seul):''}<div class="between"><h3>Taille</h3><span class="sub">${p.couleur}</span></div>
  <div class="sizes" role="group" aria-label="Choisir la taille">${p.tailles.map(s=>`<button aria-pressed="false">${s}</button>`).join('')}</div></div>
  <div class="end"><button ${achat?'':'hidden'} disabled id="add" class="primary buy">Choisir une taille</button>
- ${!vente&&boite?`<button id="boite" class="primary">${boite.startsWith('can')?'Voir la canette':boite.startsWith('case')?'Voir la cartouche':'Voir le paquet'} ${icon('next')}</button>`:''}${vente?avis:''}</div>`,back);
+ ${!vente&&boite?`<button id="boite" class="primary">${boite.startsWith('can')?'Voir la canette':'Voir la cartouche'} ${icon('next')}</button>`:''}${vente?avis:''}</div>`,back);
  if($('#boite'))$('#boite').onclick=()=>emballage(boite,null,p.id);
  const stage=$('.stage');
  const picture=()=>`<img src="media/${p.photo}-${side}.webp" alt="${p.nom} de ${side}, vue studio">`;

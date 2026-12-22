@@ -25,7 +25,7 @@ let priseEnCours=null;
 }
 const gestes={
  mur:{titre:'Sur le portant',action:'Retourner',court:'Voir l’emballage',aide:'Glisse pour tourner',fleche:'↔',lieu:'Collection 01'},
- pack:{titre:'Le paquet',action:'Soulève le rabat',court:'Ouvrir le paquet',aide:'Tire vers le haut',fleche:'↑',lieu:'Comptoir'},
+ pack:{titre:'Le paquet',contenu:'Trois stickers à l’intérieur',action:'Soulève le rabat',court:'Ouvrir le paquet',aide:'Tire vers le haut',fleche:'↑',lieu:'Comptoir'},
  case:{titre:'La cartouche',action:'Tire le tiroir',court:'Ouvrir la cartouche',aide:'Glisse vers la droite',fleche:'→',lieu:'Comptoir'},
  can:{titre:'La canette',action:'Lève la languette',court:'Ouvrir la canette',aide:'Tire vers le haut',fleche:'↑',lieu:'Cold Store'}
 };
@@ -33,7 +33,7 @@ function annulerPrise(){priseEnCours?.fin()}
 function emballage(code,point,id){
  if(priseEnCours||enSurveillance)return;
  const mur=code.startsWith('mur:');
- const fiche=mur?{type:'mur',id:code.slice(4)}:emballages.get(code),p=pieces.get(id||fiche?.id);
+ const fiche=mur?{type:'mur',id:code.slice(4)}:emballages.get(code),tirage=fiche?.type==='pack',p=tirage?stickersBK:pieces.get(id||fiche?.id);
  if(!fiche||id&&id!==fiche.id&&p?.emballage!==code)return help('Emballage incompatible');
  if(!p||!live)return help('Pièce indisponible');
  const {type}=fiche,def=gestes[type];
@@ -43,7 +43,7 @@ function emballage(code,point,id){
  if(intro)endIntro();
  const vue=visit,avant=document.activeElement,ctrl=new AbortController(),opts={signal:ctrl.signal};
  let vol=0,geste=0,cible=0,angle=0,butAngle=0,etat='approche',drag=null,ouvert=false,stop=false,taille=null,seul=false;
- let zone,refaire=true,suivant=null,edition='rouge',inspecter=false,tilt=0;
+ let zone,refaire=true,suivant=null,devant=1,rangs=[-1,0,1],inspecter=false,tilt=0;
  let chrono=0,depart=0,retard=false,passer=false,tiltInitial=0,sansBoite=0;
  const horizontal=type==='case',limiteGeste=horizontal?.27:.21;
  const boite=priseUI;
@@ -56,7 +56,7 @@ function emballage(code,point,id){
     <div class="trace-bk"><span>${def.lieu}</span><b id="edition">SÉRIE 01</b></div>
     <h2 id="titre-prise">${def.titre}</h2>
     <div id="prise-choix" aria-live="polite">
-     <p>${p.nom}</p>
+     <p>${def.contenu||p.nom}</p>
      <div id="barre-pli" aria-hidden="true"><i></i></div>
      <button id="deballer" disabled class="primary">${def.court} ${icon('next')}</button>
     </div>
@@ -85,14 +85,9 @@ function emballage(code,point,id){
   drag=null;cible=tilt=butAngle=0;phase('retour');
   $('#prise-infos').inert=true;espace.focus({preventScroll:true})
  }
- function changer(code,couleur=edition){
+ function changer(code){
   if(etat==='retour'||!code||drag)return;
-  suivant=()=>emballage(code,{edition:mur||code.startsWith('can')?undefined:couleur},p.id);ranger()
- }
- function boutonEtui(code){
-  const b=document.createElement('button');b.id='cartouche';b.className='voir-format';
-  b.textContent=mur?'Prendre la cartouche':code.startsWith('pack')?'Passer au paquet':'Passer à la cartouche';
-  b.onclick=()=>changer(code);choix.append(b)
+  suivant=()=>emballage(code,null,p.id);ranger()
  }
  function consulter(){
   ouvert=true;phase('mur');espace.setAttribute('aria-label','Faire tourner '+p.nom+' en glissant ou avec les flèches');
@@ -103,9 +98,8 @@ function emballage(code,point,id){
   $('#retourner').onclick=()=>butAngle+=Math.PI;
   if(code){
    const b=document.createElement('button');b.className='primary';b.id='boite';
-   b.textContent=code.startsWith('can')?'Prendre la canette':'Prendre le paquet';
-   b.onclick=()=>changer(code);choix.append(b);
-   if(code.startsWith('pack'))boutonEtui(code.replace('pack','case'))
+   b.textContent=code.startsWith('can')?'Prendre la canette':'Prendre la cartouche';
+   b.onclick=()=>changer(code);choix.append(b)
   }
   mesure()
  }
@@ -113,6 +107,7 @@ function emballage(code,point,id){
   ouvert=true;phase('piece');espace.setAttribute('aria-label','Faire tourner '+p.nom+' en glissant ou avec les flèches');
   $('#indication').innerHTML='↔ &nbsp; Glisse pour tourner';
   $('#titre-prise').textContent=p.nom;
+  if(tirage){montrerStickers();return}
   choix.innerHTML=`<div class="ligne-prix"><span>${p.couleur}</span><strong class="price">${tarif(p)}</strong></div>
   ${choixFormat(p.id,seul)}
   <div class="sizes" role="group" aria-label="Taille">${p.tailles.map(t=>`<button aria-pressed="false">${t}</button>`).join('')}</div>
@@ -131,13 +126,30 @@ function emballage(code,point,id){
   }
   ajouter.onclick=()=>{if(etat==='piece'&&taille){const ok=add(p.id,taille,1,seul);fin(()=>cart(ok?'':limite))}};
   $('#retourner').onclick=()=>butAngle+=Math.PI;
-  $('#rejouer').onclick=()=>{
+  $('#rejouer').onclick=replier;
+  if(document.activeElement===document.body)espace.focus({preventScroll:true});
+  mesure()
+ }
+ // Trois stickers. Le choix d'une couleur l'amène devant, l'image s'enregistre en PNG.
+ const teintes=['violet','rouge','bleu'];
+ function montrerStickers(){
+  choix.innerHTML=`<div class="couleurs-bk" role="group" aria-label="Sticker">${teintes.map(t=>`<button class="${t}">${t}</button>`).join('')}</div>
+  <button id="sauver-sticker" class="primary">Enregistrer le sticker</button>
+  <div class="detail-prise"><button id="retourner">Retourner</button><button id="rejouer">Replier</button></div>`;
+  const boutons=[...choix.querySelectorAll('.couleurs-bk button')];
+  const choisir=i=>{devant=i;refaire=true;boutons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))};
+  boutons.forEach((b,i)=>b.onclick=()=>choisir(i));choisir(devant);
+  const sauver=$('#sauver-sticker');
+  sauver.onclick=()=>stickerBK(teintes[devant]).then(c=>exporter(c,'Baddies-Kill-Sticker-'+teintes[devant]))
+   .catch(()=>{sauver.textContent='Sticker indisponible, réessayer'});
+  $('#retourner').onclick=()=>butAngle+=Math.PI;$('#rejouer').onclick=replier;
+  if(document.activeElement===document.body)espace.focus({preventScroll:true});
+  mesure()
+ }
+ function replier(){
    drag=null;ouvert=false;cible=0;tilt=0;butAngle=0;phase('repli');
    choix.replaceChildren();$('#titre-prise').textContent=def.titre;
    $('#indication').innerHTML=`<span>${def.fleche}</span> ${def.aide}`
-  };
-  if(document.activeElement===document.body)espace.focus({preventScroll:true});
-  mesure()
  }
  const debut=choix.firstElementChild,rail=barre.parentElement;
  function armer(){
@@ -147,10 +159,8 @@ function emballage(code,point,id){
   inspecter=false;tilt=0;
   if(type!=='can'){
    const outils=document.createElement('div');outils.className='edition-actions';
-   const couleur=fiche.limitee;
-   outils.innerHTML=`<button id="examiner" aria-pressed="false">Inspecter 360°</button><button id="variante" class="${edition==='rouge'?couleur:'rouge'}">${edition==='rouge'?'Éd. limitée':'Série rouge'}</button>`;
+   outils.innerHTML='<button id="examiner" aria-pressed="false">Inspecter 360°</button>';
    choix.append(outils);
-   $('#variante').onclick=()=>changer(code,edition==='rouge'?couleur:'rouge');
    $('#examiner').onclick=()=>{
     inspecter=!inspecter;butAngle=inspecter?Math.PI*.61:0;tilt=0;refaire=true;
     $('#examiner').setAttribute('aria-pressed',String(inspecter));
@@ -158,7 +168,6 @@ function emballage(code,point,id){
     $('#indication').textContent=inspecter?'Glisse pour tourner':def.fleche+'  '+def.aide;
     espace.setAttribute('aria-label',inspecter?'Tourner sur les deux axes':def.action)
    };
-   if(p.id===fiche.id)boutonEtui(code.replace(type,horizontal?'pack':'case'))
   }
   if(!boite.contains(document.activeElement))espace.focus({preventScroll:true});
   mesure()
@@ -231,9 +240,8 @@ function emballage(code,point,id){
   pret(uid,style){
    if(stop)return;
    boite.dataset.uid=uid;
-   edition=style;
    boite.dataset.serie=style;
-   $('#edition').textContent=style==='bleu'||style==='violet'?'LIMITÉE / '+(style==='bleu'?'AZUR':'VIOLET'):'BK  /  '+style.toUpperCase();
+   $('#edition').textContent='BK  /  '+style.toUpperCase();
    phase('prise');mesure()
   },
   update(dt){
@@ -269,8 +277,13 @@ function emballage(code,point,id){
     sansBoite=calme?seulEnMain:sansBoite+Math.sign(seulEnMain-sansBoite)*Math.min(dt/.26,Math.abs(seulEnMain-sansBoite));
     change=true
    }
+   if(tirage)for(let i=0;i<3;i++){
+    // De la gauche vers la droite, la couleur choisie au milieu.
+    const but=(i-devant+4)%3-1,ecart=but-rangs[i];
+    if(ecart){rangs[i]=calme||Math.abs(ecart)<.004?but:rangs[i]+ecart*(1-Math.exp(-dt*9));change=true}
+   }
    change=change||refaire;refaire=false;
-   return {vol,geste,angle,tilt,zone,change,sansBoite}
+   return {vol,geste,angle,tilt,zone,change,sansBoite,rangs}
   }
  };
  priseEnCours=animation;held.clear();shop.inert=true;shop.classList.add('en-main');

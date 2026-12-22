@@ -1,6 +1,4 @@
 /* Visée et prise en main */
-.etui-guide{display:grid;align-content:center;width:78%;aspect-ratio:3;padding:6% 3% 6% 25%;background:#faf0dd url(media/emballages/paquet-face.webp) no-repeat left center / 27% 100%;color:#0a0909;font:700 8cqw/.98 BK;border-block:5px solid #d40019;box-shadow:0 12px #850311,0 30px 26px #0009;transform:perspective(450px) rotateY(-12deg) rotate(-5deg)}
-.etui-guide small{font:4cqw BK;border-top:solid 2px;margin-top:8px;padding-top:5px}
 #regard{margin-right:8px;width:43px;min-width:40px;padding:0;justify-content:center}
 #regard svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
 #commandes{display:grid;gap:12px}
@@ -37,9 +35,6 @@
 .edition-actions{display:flex;justify-content:space-between;gap:6px}
 .edition-actions button{border:1px solid #211d193d;padding:8px 11px;font:700 16px BK;text-transform:uppercase;flex:1}
 .edition-actions button[aria-pressed=true]{color:white;background:#141315}
-.edition-actions #variante:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#d00717}
-.edition-actions #variante.bleu:before,#prise[data-serie=bleu] .bord-bk,#prise[data-serie=bleu] #barre-pli i{background:#005fd1}
-.edition-actions #variante.violet:before,#prise[data-serie=violet] .bord-bk,#prise[data-serie=violet] #barre-pli i{background:#8126a4}
 @media(max-width:700px){.edition-actions button{padding:7px 4px;font-size:15px}#prise[data-etat=pret] .code-bk{display:none}#prise[data-etat=pret] .trace-bk{padding-bottom:5px}}
 #prise-choix .sizes{margin:0}
 #barre-pli{height:3px;background:#14131820}
@@ -86,3 +81,12 @@
  .voir-format{min-height:30px}
 }
 @media(prefers-reduced-motion:reduce){#prise *{transition:none!important}}
+/* Choix du sticker : la couleur réelle du visuel, jamais une couleur seule sans son nom. */
+.couleurs-bk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.couleurs-bk[hidden]{display:none}
+.couleurs-bk button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid currentColor;font:700 17px BK;text-transform:uppercase;letter-spacing:.02em}
+.couleurs-bk button:before{content:'';width:12px;height:12px;border-radius:50%;background:#d40a12}
+.couleurs-bk .violet:before{background:#a236ac}
+.couleurs-bk .bleu:before{background:#0a74c4}
+.couleurs-bk button[aria-pressed=true]{background:#141315;color:#fff;border-color:#141315}
+.sheet:has(#paquet) .couleurs-bk button[aria-pressed=true]{background:#fff7e6;color:#141315}

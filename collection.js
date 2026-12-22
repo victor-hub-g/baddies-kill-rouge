@@ -9,10 +9,16 @@ const catalogue=[
 const rayons={
  // Les vêtements du mur de droite se regardent sans prix.
  portants:['tee-noir','tee-blanc','deb-blanc'],
- // Le prix s'ouvre depuis l'emballage : paquets au comptoir, canettes dans les frigos.
- paquets:['tee-noir','tee-blanc'],
+ // Le prix s'ouvre depuis l'emballage : cartouches au comptoir, canettes dans les frigos.
+ cartouches:['tee-noir','tee-blanc'],
  canettes:['deb-blanc','deb-blanc','deb-blanc']
 };
+// Demande d'Abi du 22 décembre 2026 : les éditions dont le design n'est pas prêt restent
+// exposées sans être cliquables. Ajouter 'bleu' ou 'violet' ici le jour où elles sortent.
+const editionsDisponibles=['rouge'];
+if(typeof window!=='undefined')window.editionsDisponibles=editionsDisponibles;
+// Contenu des paquets. Ce n'est pas un article du panier : aucun prix n'a été communiqué.
+const stickersBK=Object.freeze({id:'stickers',nom:'3 stickers',couleur:'Violet, rouge, bleu',pose:'face',statut:'demo'});
 const clips=[
  {id:'prise',title:'De main en main',time:'00:07',desc:'Au comptoir',piece:null},
  {id:'asphalte',title:'Baddies Kill',time:'00:09',desc:'Collection 01',piece:null},
@@ -29,7 +35,7 @@ function indexer(liste){
  const produits=new Map();
  for(const p of liste){
   const fiche={tailles:['S','M','L','XL'],statut:'demo',photo:p.id,...p};
-  if(!codeValide(p.id)||/^(radio|cart|door|secret|items|sticker|cam04|film\d+|can\d+|case\d+|pack\d+)$/.test(p.id)||
+  if(!codeValide(p.id)||/^(radio|stickers|cart|door|secret|items|sticker|cam04|film\d+|can\d+|case\d+|pack\d+)$/.test(p.id)||
      produits.has(p.id)||!codeValide(fiche.photo)||(p.modele&&!codeValide(p.modele))||
      ![p.nom,p.couleur].every(v=>typeof v==='string'&&v.trim()&&!/[<>"&]/.test(v))||
      !Object.hasOwn(statuts,fiche.statut)||!['dos','face'].includes(p.pose)||
@@ -42,26 +48,26 @@ function indexer(liste){
 }
 const pieces=indexer(catalogue);
 const emballages=new Map();
-for(const [type,ids] of [['pack',rayons.paquets],['case',rayons.paquets],['can',rayons.canettes]]){
- ids.forEach((id,i)=>emballages.set(type+i,Object.freeze({type,id,code:type+i,limitee:type==='can'?null:['bleu','violet'][i]})))
+for(const [type,ids] of [['pack',['stickers','stickers']],['case',rayons.cartouches],['can',rayons.canettes]]){
+ ids.forEach((id,i)=>emballages.set(type+i,Object.freeze({type,id,code:type+i})))
 }
 if(!rayons.portants.length||new Set(rayons.portants).size!==rayons.portants.length||!rayons.portants.every(codeValide))throw Error('Emplacements distincts requis');
-if(rayons.paquets.length!==2||rayons.canettes.length!==3)throw Error('Deux côtés de paquets et trois frigos requis');
-for(const id of [...rayons.paquets,...rayons.canettes])if(!rayons.portants.includes(id))throw Error('Emballage sans pièce au mur');
-// Emballage qui donne le prix d'une pièce, par exemple pack0 ou can0.
+if(rayons.cartouches.length!==2||rayons.canettes.length!==3)throw Error('Deux cartouches et trois frigos requis');
+for(const id of [...rayons.cartouches,...rayons.canettes])if(!rayons.portants.includes(id))throw Error('Emballage sans pièce au mur');
+// Emballage qui donne le prix d'une pièce, par exemple case0 ou can0.
 // Une variante de taille ou de série peut réutiliser un modèle déjà exposé.
 for(const p of pieces.values())if(p.emballage){
  const source=pieces.get(emballages.get(p.emballage)?.id);
  if(!source?.modele||p.modele!==source.modele||p.pose!==source.pose)throw Error('Modèle incompatible avec cet emballage')
 }
 const emballageDe=id=>pieces.get(id)?.emballage||
- (rayons.paquets.includes(id)?'pack'+rayons.paquets.indexOf(id):
+ (rayons.cartouches.includes(id)?'case'+rayons.cartouches.indexOf(id):
  rayons.canettes[1]===id?'can1':rayons.canettes.includes(id)?'can'+rayons.canettes.indexOf(id):null);
 // Seul ce tableau conserve les positions du tag v5-pre-remaster, web/boutique.js.
 const legacyV2=Object.freeze(['veste-jean','tee-noir','tee-blanc','deb-blanc']);
 const cle='bk.rouge.v3';
 const formatDe=id=>id==='deb-blanc'?'Canette':id==='tee-noir'||id==='tee-blanc'?'Cartouche':null;
-const formule=(id,seul)=>seul||!formatDe(id)?'Vêtement seul':formatDe(id)+' + goodies';
+const formule=(id,seul)=>seul||!formatDe(id)?'Vêtement seul':'En '+formatDe(id).toLowerCase();
 function restaurer(stock,produits){
  let alerte='',memoire=false,lectureSeule=false;
  const lignes=[],exclure=()=>alerte='Certaines lignes invalides ou indisponibles ont été retirées.';
