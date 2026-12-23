@@ -1,5 +1,5 @@
 /* Présentation studio. Les visuels du tiroir et de la languette viennent de la boutique. */
-#shopfront{--hauteur:clamp(265px,min(30vw,45svh,calc(100svh - var(--bandeau) - 207px)),660px)}
+#shopfront{--hauteur:clamp(290px,min(31vw,58svh),720px)}
 #produits button{gap:12px}
 #produits .studio{display:grid;place-items:center;isolation:isolate;padding:0;container-type:size}
 #produits .studio .ensemble,#produits .studio .extrait{
@@ -48,15 +48,11 @@
 .fiche-studio .stage video.vertical{touch-action:pan-x pinch-zoom}
 .fiche-studio .stage video:active{cursor:grabbing}
 .fiche-studio .stage:has(video) {padding:0}
-.fiche-studio .stage:has(video) video{height:calc(100% - 13px)}
 .fiche-studio .stage .repli{filter:none;padding:0}
 .rejouer{position:absolute;top:12px;left:14px;display:flex;gap:7px;align-items:center;background:white;border-radius:80px;padding:10px 14px;font:700 12px/1 Arial}
 .rejouer:is(:hover,:focus-visible){background:#181818;color:white}
 .rejouer.lecture-active svg{display:none}
 .rejouer.lecture-active:before{content:'';width:4px;height:10px;border-inline:3px solid}
-.derouler{margin:0;height:18px;position:absolute;bottom:0;left:0;width:100%;cursor:ew-resize;accent-color:#c71920;appearance:none;background:transparent}
-.derouler::-webkit-slider-runnable-track{height:3px;background:#ddd}
-.derouler::-webkit-slider-thumb{appearance:none;background:#cb101f;width:12px;height:12px;border-radius:50%;margin-top:-4px}
 .fiche-studio .angles{display:grid;grid-template-columns:1.56fr 1fr .75fr 1fr;gap:4px;margin:9px 0 0}
 .fiche-studio .angles button,.fiche-studio .sizes button{font:700 14px Arial,sans-serif;letter-spacing:-.01em;text-transform:none;min-height:43px;gap:6px}
 .fiche-studio .angles button{border:0}
@@ -196,3 +192,6 @@
 @media(max-aspect-ratio:1/1),(max-width:680px) and (min-height:500px){
  #prise .portee-bk{left:auto;right:max(env(safe-area-inset-right),var(--gap));top:calc(max(env(safe-area-inset-top),var(--gap)) + 3px)}
 }
+/* Vue 360° : on tourne le vêtement lui-même. Pas de réglette, elle se lisait comme une barre de progression. */
+.turn-bar{grid-template-columns:1fr;text-align:center}
+.turn-bar :is(input,output){display:none}

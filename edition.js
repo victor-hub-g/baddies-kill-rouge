@@ -67,13 +67,11 @@ function ficheStudio(p,back,choix){
   for(const b of panel.querySelectorAll('[data-side]'))b.setAttribute('aria-pressed',String(b.dataset.side===view));
   if(view==='ouverture'){
    stage.innerHTML=`<video muted playsinline preload="auto" poster="${base}-ferme.webp" src="${base}.mp4" aria-label="Déballage du ${titre}"></video>
-    <button class="rejouer">${icon('play')}<span>Déballer</span></button>
-    <input type="range" min="0" max="1000" value="0" class="derouler" aria-label="Avancer ou reculer le déballage">`;
-   const v=stage.querySelector('video'),replay=stage.querySelector('.rejouer'),btn=replay.querySelector('span'),slider=stage.querySelector('input');
+    <button class="rejouer">${icon('play')}<span>Déballer</span></button>`;
+   const v=stage.querySelector('video'),replay=stage.querySelector('.rejouer'),btn=replay.querySelector('span');
    v.muted=true;
    const piste=sonBK.film(v,can?'can':'case');
    const maj=()=>{
-    slider.value=v.duration?Math.round(v.currentTime/v.duration*1000):0;
     btn.textContent=(v.ended||v.currentTime>=v.duration-.03)?'Rejouer':!v.paused?'Pause':v.currentTime>0?'Reprendre':'Déballer';
     replay.classList.toggle('lecture-active',!v.paused)
    };
@@ -115,7 +113,6 @@ function ficheStudio(p,back,choix){
     if(geste?.actif){v.currentTime=geste.temps;if(geste.lecture)demarrer()}
     geste=null
    };
-   slider.oninput=()=>{v.pause();if(v.duration)v.currentTime=v.duration*Number(slider.value)/1000};
    if(!reduced.matches&&!navigator.connection?.saveData)demarrer();
    return
   }

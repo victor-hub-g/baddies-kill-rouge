@@ -2,8 +2,7 @@
 body.catalogue{background:#fff;--paper:#fff;--line:#d5d5d5}
 #shopfront{
  --gouttiere:clamp(20px,3.2vw,80px);
- --bandeau:clamp(225px,min(23.5vw,35svh),520px);
- --hauteur:clamp(240px,min(29vw,41svh,calc(100svh - var(--bandeau) - 212px)),720px);
+ --hauteur:clamp(290px,min(30vw,56svh),720px);
  position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;
  touch-action:pan-y pinch-zoom;color:#101010;background:#fff
 }
@@ -27,35 +26,6 @@ body.catalogue{background:#fff;--paper:#fff;--line:#d5d5d5}
 #quantite{font:13px Code,monospace}
 #quantite:before{content:'('}
 #quantite:after{content:')'}
-#entrer{
- --ombre-auto:linear-gradient(90deg,#0006,#0008 19%,transparent 29%);
- position:relative;display:grid;grid-template-columns:29% 45% 26%;grid-template-rows:100%;
- width:100%;height:var(--bandeau);overflow:hidden;
- background:#081215;color:white;text-align:left;isolation:isolate
-}
-#entrer img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-#entrer .nuit{object-position:center 45%;filter:brightness(.97)}
-#entrer .trois-quarts{overflow:hidden}
-#entrer .trois-quarts img{object-position:center top;filter:saturate(.85) contrast(1.025) brightness(.98)}
-#entrer .deb{object-position:center 23%;filter:saturate(.58) contrast(1.055) brightness(1.075)}
-/* Corriger la dominante verte du film sans teinter les blancs du plafond. */
-#entrer:before{
- content:'';position:absolute;inset:0;grid-area:1/3;z-index:1;
- background:#90678a;mix-blend-mode:soft-light;pointer-events:none
-}
-#entrer:after{position:absolute;content:'';inset:0;background:var(--ombre-auto)}
-#entrer:focus-visible{outline-offset:-4px}
-.invitation{
- position:absolute;display:grid;left:max(env(safe-area-inset-left),var(--gouttiere));top:50%;transform:translateY(-50%);z-index:1;
- justify-items:start;text-transform:uppercase;gap:clamp(11px,1vw,22px)
-}
-#entrer strong{font:700 clamp(45px,min(5.8vw,9.3svh),130px)/.92 BK,Impact,sans-serif;letter-spacing:-.023em;text-shadow:0 .022em .08em #0005}
-.adresse{font:12px Code,monospace;letter-spacing:.07em}
-.visite{
- display:inline-flex;align-items:center;gap:11px;padding:13px 20px;font:700 clamp(15px,1vw,20px) Arial,sans-serif;
- background:white;color:#101010;text-transform:none;margin-top:8px
-}
-.balayer{display:none}
 #shopfront section{padding-inline:max(env(safe-area-inset-left),var(--gouttiere)) max(env(safe-area-inset-right),var(--gouttiere))}
 .edition{display:flex;align-items:baseline;justify-content:space-between;padding:27px 0 19px}
 #titre-selection{font:700 clamp(24px,2vw,42px)/1 Arial,sans-serif;text-transform:none;letter-spacing:-.045em}
@@ -78,14 +48,9 @@ body.catalogue{background:#fff;--paper:#fff;--line:#d5d5d5}
 .modele span{font:14px Code,monospace;white-space:nowrap}
 #shopfront .mentions{margin-block:36px max(env(safe-area-inset-bottom),24px);text-align:center;font-size:12px;color:#686868}
 @media (hover:hover) and (pointer:fine){
- #entrer:hover .visite{text-decoration:underline;text-underline-offset:3px}
  #produits button:hover strong{text-decoration:underline;text-underline-offset:3px}
  #produits[data-total="3"] button:hover .studio img{opacity:0}
  #produits[data-total="3"] button:hover .studio .verso{opacity:1}
-}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- #entrer .trois-quarts img{transition:transform .65s cubic-bezier(.22,.62,.3,1)}
- #entrer:hover .trois-quarts img{transform:scale(1.035)}
 }
 /* Les sélections courtes montrent les deux côtés du vêtement côte à côte. */
 @media(min-width:801px){
@@ -96,14 +61,6 @@ body.catalogue{background:#fff;--paper:#fff;--line:#d5d5d5}
  #produits[data-total="1"] .porte{display:block}
  #produits[data-total="1"] .modele{grid-row:2}
 }
-@media(pointer:coarse){
- .balayer{
-  display:flex;align-items:center;gap:6px;
-  position:absolute;right:var(--gouttiere);bottom:14px;
-  font:700 12px Arial,sans-serif;z-index:1;text-shadow:0 1px 5px #000
- }
- #entrer:after{background:var(--ombre-auto),linear-gradient(0deg,#0009,transparent 28%)}
-}
 @media(max-width:800px){
  #shopfront{--gouttiere:16px}
  #shopfront header{grid-template-columns:1fr 0 auto;padding-block:max(env(safe-area-inset-top),13px) 0}
@@ -112,18 +69,6 @@ body.catalogue{background:#fff;--paper:#fff;--line:#d5d5d5}
  #panier-classique{gap:4px}
  #panier-classique svg{width:17px}
  #quantite{font-size:12px}
- #entrer{height:clamp(186px,min(58vw,31svh),290px);grid-template-columns:24% 50% 26%}
- #entrer .nuit{object-position:68% 55%;filter:none}
- #entrer .deb{object-position:55% 22%}
- #entrer .trois-quarts img{object-position:center 28%}
- #entrer:after{background:linear-gradient(0deg,#000d,transparent 48%)}
- .invitation{top:auto;bottom:16px;right:var(--gouttiere);transform:none;gap:6px;grid-template-columns:1fr auto;align-items:end}
- #entrer strong{font-size:clamp(34px,8.7vw,50px)}
- .adresse{font-size:10px}
- .visite{font-size:14px;gap:9px;padding:12px 14px;margin-top:0;grid-area:1/2/3/3}
- .visite svg{width:17px}
- .balayer{top:12px;bottom:auto;left:var(--gouttiere);right:auto;gap:4px}
- .balayer svg{width:16px}
  .edition{padding:21px 0 16px}
  #produits{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px}
  .studio{height:auto;aspect-ratio:4/5}
@@ -135,18 +80,13 @@ body.catalogue{background:#fff;--paper:#fff;--line:#d5d5d5}
  .modele strong{font-size:14px}
  .modele span{font-size:13px}
 }
-@media(max-width:580px){
- .balayer span span{display:none}
-}
 @media(max-width:374px){
  #shopfront{--gouttiere:12px}
  #panier-classique svg{display:none}
   #categories{gap:26px}
- .balayer{font-size:11px}
 }
 @media(max-height:500px){
  #shopfront header{position:static}
- #entrer{height:170px}
 }
 .catalogue #panel .stage{background:#f2f2f2}
 .catalogue #panel :is(.primary,.secondary,.angles button,.sizes button,.stage){border-radius:0}

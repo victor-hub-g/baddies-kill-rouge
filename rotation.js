@@ -125,10 +125,10 @@ function rotation(stage,p,face,picture,signal,studio){
  canvas.addEventListener('webglcontextlost',repli,{signal:moteur.signal});
  (async()=>{
   try{
-   await Promise.all([script('moteur'),script(p.modele)]);
+   await Promise.all([script('moteur'),script('visite/vetements'),script('visite/vetements-hd')]);
    if(moteur.signal.aborted)return;
    canvas.style.opacity='0';pad.append(canvas);
-   draw3d=await window.viewer(canvas,tissus[p.modele],yaw,moteur.signal,!!studio);
+   draw3d=await window.viewer(canvas,p.modele,yaw,moteur.signal,!!studio);
    if(moteur.signal.aborted)return;
    draw();canvas.style.opacity='1';cover.hidden=atlas.hidden=true;afficher?.();
    if(!studio&&!used&&!reduced.matches){

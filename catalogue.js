@@ -43,31 +43,54 @@
  marque.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();entrer(e)};
  $('#panier-classique').onclick=()=>cart();
 
- // Une seule instance du kiosque. Les deux pages coexistent le temps du geste.
- let demarrage=false,defilement=0,glisse=null,mouvements=[],photo,fondu,vers=null,clavier=false;
- const pages=[boutique,shop];
- const borner=v=>Math.min(1,Math.max(0,v));
+ // Une seule instance du kiosque, préparée dès que le visiteur s'y intéresse.
+ let kiosque=null,dessinee=false,defilement=0,photo,fondu,vers=null,clavier=false,premier=true;
+ const attendre=ms=>new Promise(r=>setTimeout(r,ms));
+ function preparer(){
+  if(kiosque)return kiosque;
+  skipped=true;
+  return kiosque=ouvrirBoutique()
+ }
+ // Le premier regard appelle le premier téléchargement : survol, doigt posé, focus. Sinon, au repos.
+ for(const type of ['pointerenter','touchstart','focus'])entree.addEventListener(type,()=>preparer(),{once:true,passive:true});
+ function anticiper(){
+  const reseau=navigator.connection;
+  // Sur ordinateur seulement : au téléphone, aucun fichier 3D ne part avant que le doigt se pose sur la façade.
+  if(location.hash==='#kiosque'||kiosque||!matchMedia('(hover:hover) and (pointer:fine)').matches||reseau?.saveData||reseau&&reseau.effectiveType&&reseau.effectiveType!=='4g')return;
+  // Au repos on ne prend que les fichiers. La construction attend un vrai signe d'intérêt.
+  const repos=window.requestIdleCallback||(f=>setTimeout(f,300));
+  repos(()=>Promise.all(['moteur','visite/donnees','visite/vetements','visite/emballages','visite/photos','visite/chat','visite/portraits','visite/chips','visite/ombres','visite/sonde'].map(f=>script(f).catch(()=>{}))).then(async()=>{
+   // Machine à l'aise et visiteur immobile devant la façade : la boutique se construit derrière le rideau.
+   if((navigator.hardwareConcurrency||0)<8||(navigator.deviceMemory||8)<8||reduced.matches)return;
+   let dernier=performance.now();const bouge=()=>{dernier=performance.now()};
+   for(const type of ['scroll','wheel','keydown','pointerdown'])addEventListener(type,bouge,{passive:true,capture:true});
+   while(!kiosque){
+    await attendre(400);
+    if(document.hidden||panel.open||location.hash==='#kiosque')continue;
+    const r=entree.getBoundingClientRect();if(performance.now()-dernier>2600&&r.bottom>innerHeight*.2)repos(()=>preparer())
+   }
+  }))
+ }
+ if(document.readyState==='complete')setTimeout(anticiper,900);else addEventListener('load',()=>setTimeout(anticiper,900),{once:true});
+ // Tant qu'aucune image du moteur n'a été montrée, l'aperçu tient l'ouverture : construite au repos derrière
+ // le site, la boutique est prête mais son canevas est encore noir.
  function apercu(){
-  if(photo||live)return;
+  if(photo||dessinee)return;
   photo=document.createElement('picture');
   photo.id='apercu-kiosque';
   photo.setAttribute('aria-hidden','true');
   photo.innerHTML='<source media="(max-aspect-ratio: 3/4)" srcset="media/visite/home-mobile.webp"><img alt="" fetchpriority="high" src="media/visite/home.webp">';
-  const image=photo.querySelector('img'),debut=performance.now();
-  image.onload=()=>{
-   if(!reduced.matches&&performance.now()-debut>90)image.animate([{opacity:0},{opacity:1}],{duration:140})
-  };
   domRoom.after(photo);
   shop.classList.add('continu')
  }
  function decouvrir(){
-  if(!photo||fondu||shop.hidden||document.hidden||panel.open||!live)return;
+  if(!photo||fondu||shop.hidden||document.hidden||panel.open||!live||seuilBK.actif)return;
   const enlever=()=>{photo.remove();photo=fondu=null};
   if(reduced.matches){enlever();return}
   fondu=photo.animate([{opacity:1},{opacity:0}],{id:'passage-photo',duration:250,easing:'ease-out',fill:'forwards'});
   fondu.onfinish=enlever
  }
- addEventListener('scenechange',decouvrir);
+ addEventListener('scenechange',()=>{if(live&&!shop.hidden&&!seuilBK.actif)dessinee=true;decouvrir()});
  document.addEventListener('visibilitychange',decouvrir);
  // Les raccourcis restent disponibles pendant la préparation de la première vue.
  shop.addEventListener('click',e=>{
@@ -77,78 +100,56 @@
   vers=bouton;
   if(bouton.dataset.zone)highlight(bouton.dataset.zone)
  },true);
- function position(t){
-  return [`translate3d(${-100*t}%,0,0)`,`translate3d(${(1-t)*14}%,0,0) scale(${1+.045*(1-t)})`]
- }
- function effacer(){
-  for(const a of mouvements)a.cancel();
-  mouvements=[];
-  for(const page of pages){
-   page.classList.remove('passage-kiosque');
-   page.style.removeProperty('transform')
-  }
- }
- function preparer(){
-  apercu();
-  for(const page of pages)page.classList.add('passage-kiosque')
- }
- function placer(t){
-  const poses=position(t);
-  pages.forEach((page,i)=>page.style.transform=poses[i])
- }
- function avancer(fin,instant=false){
-  if(instant||reduced.matches){effacer();return}
-  const debut=borner(-boutique.getBoundingClientRect().left/innerWidth);
-  const delta=Math.abs(fin-debut);
-  if(delta<.003){effacer();return}
-  const de=position(debut),a=position(fin);
-  for(const anim of mouvements)anim.cancel();
-  const duration=Math.round(155+375*Math.sqrt(delta));
-  mouvements=pages.map((page,i)=>page.animate(
-   [{transform:de[i]},{transform:a[i]}],
-   {id:i?'passage-kiosque':'passage-catalogue',duration,easing:'cubic-bezier(.22,.74,.18,1)',fill:'forwards'}
-  ));
-  mouvements[0].onfinish=e=>{if(e.target===mouvements[0])effacer()}
- }
- function afficher(instant=false){
-  const visite=location.hash==='#kiosque';
-  if(visite===boutique.hidden)return;
-  glisse=null;
-  if(panel.open)closePanel();
-  annulerPrise();fermerCamera();held.clear();
+ function echanger(visite){
+  if(visite===!shop.hidden)return;
   if(visite)defilement=boutique.scrollTop;
-  else vers=null;
-  const depart=boutique.hidden?1:0;
-  if(!instant&&!reduced.matches){
-   const reprise=boutique.classList.contains('passage-kiosque');
-   preparer();
-   if(!reprise)placer(depart)
-  }else if(visite)apercu();
   document.body.classList.toggle('catalogue',!visite);
   document.title=visite?'Baddies Kill — Le kiosque · Genève':'Baddies Kill — Collection 01 · Genève';
   $('meta[name=theme-color]').content=visite?'#100e0e':'#ffffff';
-  boutique.hidden=visite;
-  shop.hidden=!visite;
-  if(!visite)boutique.scrollTop=defilement;
-  avancer(+visite,instant);
-  if(visite&&!demarrage){
-   demarrage=true;skipped=true;
-   ouvrirBoutique().then(()=>{
-    if(vers&&!shop.hidden&&!panel.open)vers.click();
-    vers=null
-   })
-  }else{
-   screens();
-   if(visite){
-    if(!visit?.pose)window.dispatchEvent(new Event('resize'));
-    decouvrir()
-   }
-  }
+  boutique.hidden=visite;shop.hidden=!visite;
+  if(!visite)boutique.scrollTop=defilement
+ }
+ // Sur le seuil, la boutique ne se dessine pas : le rideau a toute la machine pour lui.
+ function finir(visite){
+  screens();
+  sonBK.entree(visite);
+  if(visite){if(!visit?.pose)window.dispatchEvent(new Event('resize'));decouvrir();if(vers&&!panel.open)vers.click();vers=null}
   if(clavier)(visite?retour:origine).focus({preventScroll:true})
+ }
+ async function afficher(){
+  try{await passer()}catch(err){
+   // Quoi qu'il arrive derrière le rideau, le visiteur retrouve un écran utilisable.
+   console.warn('Passage interrompu',err?.message);const visite=location.hash==='#kiosque';
+   seuilBK.annuler();echanger(visite);finir(visite)
+  }
+ }
+ async function passer(){
+  const visite=location.hash==='#kiosque';
+  if(visite===!shop.hidden&&!seuilBK.actif)return;
+  if(panel.open)closePanel();
+  annulerPrise();fermerCamera();held.clear();
+  const direct=premier;premier=false;
+  if(reduced.matches){
+   seuilBK.annuler();if(visite)apercu();echanger(visite);if(visite)await preparer();
+   if(location.hash==='#kiosque'===visite)finir(visite);return
+  }
+  if(visite){
+   apercu();
+   const ok=await seuilBK.entrer({direct,echanger:()=>{echanger(true);if(live)visit.suspend(true)},pret:async()=>{
+    // Laisser la façade s'installer avant de construire : rien ne saccade.
+    await preparer();if(live)visit.suspend(true);await attendre(30)}});
+   if(ok&&location.hash==='#kiosque')finir(true)
+  }else{
+   vers=null;if(live)visit.suspend(true);
+   if(shop.hidden){seuilBK.annuler();finir(false);return}
+   const ok=await seuilBK.sortir({echanger:()=>echanger(false)});
+   if(ok&&location.hash!=='#kiosque')finir(false)
+  }
  }
  function entrer(e){
   origine=e?.currentTarget===marque?marque:entree;
-  if(boutique.hidden||panel.open)return;
+  // Entrée maintenue ou double appui : une seule visite, un seul pas dans l'historique.
+  if(boutique.hidden||panel.open||location.hash==='#kiosque')return;
   history.pushState({depuisCatalogue:true},'','#kiosque');
   afficher()
  }
@@ -162,50 +163,24 @@
  retour.onclick=sortir;
  entree.onclick=entrer;
  addEventListener('hashchange',()=>afficher());
- afficher(true);
-
- // À l'aller, balayer le catalogue. Au retour, partir du bouton Collection
- // pour que glisser dans les rayons reste réservé au mouvement de la caméra.
- let ignorer=false;
- function annuler(){
-  if(glisse?.active)avancer(+boutique.hidden);
-  glisse=null
- }
+ if(location.hash==='#kiosque')afficher();else premier=false;
+ // Au doigt : glisser vers la gauche sur la page ouvre le kiosque, depuis le bouton Collection on revient.
+ let glisse=null,ignorer=false;
  document.addEventListener('keydown',()=>clavier=true,true);
  document.addEventListener('pointerdown',e=>{
   ignorer=clavier=false;
-  if(!e.isPrimary){annuler();return}
-  if(e.pointerType!=='touch'||panel.open||priseEnCours||enSurveillance||mouvements.length)return;
+  if(!e.isPrimary){glisse=null;return}
+  if(e.pointerType!=='touch'||panel.open||priseEnCours||enSurveillance||seuilBK.actif)return;
   const zone=boutique.hidden?retour:boutique;
   if(zone.contains(e.target)&&!e.target.closest('input,select,textarea,[data-sans-balayage]'))
    glisse={id:e.pointerId,x:e.clientX,y:e.clientY,sens:boutique.hidden?-1:1}
  },true);
- document.addEventListener('pointermove',e=>{
-  if(glisse?.id!==e.pointerId||reduced.matches)return;
-  const dx=(glisse.x-e.clientX)*glisse.sens,dy=Math.abs(glisse.y-e.clientY);
-  if(!glisse.active){
-   if(dx<12||dx<dy*1.6)return;
-   glisse.active=true;preparer();
-   if(boutique.hidden)boutique.scrollTop=defilement
-  }
-  const t=borner(dx/innerWidth);
-  placer(glisse.sens===1?t:1-t)
- },{passive:true});
- document.addEventListener('pointercancel',annuler);
+ document.addEventListener('pointercancel',()=>glisse=null);
  document.addEventListener('pointerup',e=>{
   if(glisse?.id!==e.pointerId)return;
-  const dx=(glisse.x-e.clientX)*glisse.sens,dy=Math.abs(glisse.y-e.clientY);
-  ignorer=glisse.active||Math.hypot(dx,dy)>12;
-  if(dx>=Math.max(64,Math.min(innerWidth*.2,130))&&dx>dy*2){
-   const aller=glisse.sens===1;glisse=null;
-   if(aller)entrer();else sortir()
-  }else annuler()
+  const dx=(glisse.x-e.clientX)*glisse.sens,dy=Math.abs(glisse.y-e.clientY),aller=glisse.sens===1;glisse=null;
+  ignorer=Math.hypot(dx,dy)>12;
+  if(dx>=Math.max(64,Math.min(innerWidth*.2,130))&&dx>dy*2)aller?entrer():sortir()
  });
- // Écarter uniquement le clic synthétique du geste qui vient de finir.
- document.addEventListener('click',e=>{
-  if(ignorer&&e.detail){e.stopImmediatePropagation();e.preventDefault();ignorer=false}
- },true);
- reduced.addEventListener('change',()=>{
-  if(reduced.matches){glisse=null;effacer();fondu?.finish()}
- })
+ document.addEventListener('click',e=>{if(ignorer){ignorer=false;e.preventDefault();e.stopImmediatePropagation()}},true)
 }

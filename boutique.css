@@ -159,7 +159,7 @@ footer{align-items:center;z-index:3;gap:6px}
 #stick span{width:35px;height:35px;background:#f7f5efbf;border-radius:50%;pointer-events:none;box-shadow:0 2px 6px #0005}
 
 #waiting,#guide{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(95px + env(safe-area-inset-bottom));background:#0b0b0ce8;color:#fff;text-align:center;padding:11px 16px;border-radius:8px;font-size:14px;max-width:80vw;width:max-content;box-shadow:0 5px 25px #0003;pointer-events:none}
-#guide{bottom:calc(107px + env(safe-area-inset-bottom));transition:opacity .2s}
+#guide{bottom:calc(98px + env(safe-area-inset-bottom));transition:opacity .2s;background:#121114f7;border:1px solid #fff5;border-radius:19px;padding:8px 16px;font:700 17px/1.2 BK,Arial,sans-serif;letter-spacing:.03em}
 #guide:empty{opacity:0}
 #waiting{z-index:6}
 #waiting:before{content:'';display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:100%;background:#ff3434;box-shadow:0 0 10px #e71921}
@@ -181,14 +181,14 @@ footer{align-items:center;z-index:3;gap:6px}
  #soon svg{width:24px;height:24px;color:white}
 
  #stick{width:76px;height:76px;bottom:95px}
- #guide{max-width:calc(100vw - 130px);left:calc(50% + 33px);font-size:13px;bottom:97px}
+ #guide{max-width:calc(100vw - 130px);left:calc(50% + 33px);font-size:16px;bottom:97px}
 }
 @media(max-width:374px){#dock button{font-size:14px;padding:0 7px}#dock button svg{display:none}#wideView,#soon{min-width:38px;width:38px;min-height:38px}}
 @media(max-height:500px) and (orientation:landscape){
 
  #dock button{min-height:35px;padding:0 12px;font-size:15px}
  #stick{width:76px;height:76px;bottom:69px}
- #guide{bottom:65px;font-size:12px}
+ #guide{bottom:65px;font-size:14px}
  #wideView,#soon{min-height:36px}
 }
 /* Série du frigo */

@@ -3,6 +3,14 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg aria-hidden="true" class="${cls}"><use href="#${name}"/></svg>`;
 const shop=$('#shop'),panel=$('#panel'),skip=$('#skip');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+// Son, rideau, clichés et secrets sont des plus : si l'un de ces fichiers manque, la boutique s'ouvre quand même.
+// Chaque module, une fois chargé, prend la place de son double ci-dessous.
+const muetBK={activer(){},suivre(){},stop(){}};
+window.sonBK={session:()=>muetBK,film:()=>muetBK,sequence:()=>[],jouer:()=>null,charger:()=>Promise.resolve(),entree(){},regler(){},relier:b=>{b.hidden=true;return b},demarrer:()=>null,muet:true,pret:false,contexte:null,sortie:null};
+window.posteBK={basculer:()=>false,arreter(){},volume(){},joue:false};
+window.seuilBK={actif:false,cran(){},annuler(){},async entrer({echanger,pret}){echanger();await pret();return true},async sortir({echanger}){echanger();return true}};
+window.secretsBK={noter:()=>'',annoncer(){},tableau:()=>'',nombre:0,complet:false};
+window.clichesBK=()=>help('Le mur est indisponible pour le moment.');
 let intro=true,skipped=reduced.matches;
 function endIntro(){
  skipped=true;
@@ -31,6 +39,7 @@ function save(ecrire=true){
 }
 save(false);
 function add(id,s,n=1,seul=false){
+ sonBK.jouer('bip');
  const p=pieces.get(id);
  if(!enVente(p)||!p.tailles.includes(s)||!Number.isInteger(n)||n<1||n>99)return;
  const l=panier.find(l=>l.id===id&&l.s===s&&!!l.seul===seul);
@@ -64,8 +73,8 @@ function liste(){
 window.tissus={};const promises=Object.create(null);
 function script(name){
  if(!promises[name])promises[name]=new Promise((resolve,reject)=>{
-  const s=document.createElement('script');s.src='media/'+name+'.js'+(location.protocol==='https:'?'?bk=14':'');
-  s.onload=resolve;s.onerror=()=>{delete promises[name];reject(Error('Ressource indisponible'))};document.head.append(s)
+  const s=document.createElement('script');s.src='media/'+name+'.js'+(location.protocol==='https:'?'?bk=16':'');
+  s.onload=()=>{resolve();window.dispatchEvent(new Event('etape-bk'))};s.onerror=()=>{delete promises[name];reject(Error('Ressource indisponible'))};document.head.append(s)
  });
  return promises[name]
 }

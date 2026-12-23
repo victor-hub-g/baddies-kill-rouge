@@ -37,10 +37,11 @@ function ouvrirPlan(){
  <div id="mode-emploi">
  ${pose?`<span class="sub"><i></i>Ta position</span>
  <p>Choisis un rayon sur le plan, ou touche le sol de la boutique pour y marcher.</p>
- <div class="clavier"><b>ZQSD / WASD</b> Marcher <b>Souris vers les bords</b> Regarder</div>
+ <div class="clavier"><b>ZQSD / WASD</b> Marcher <b>← →</b> Tourner <b>E</b> Toucher <b>Souris vers les bords</b> Regarder</div>
  <div class="tactile">Pousse le joystick pour avancer et glisse sur l’écran pour regarder autour de toi.</div>`:
  '<p>Choisis un rayon pour changer de point de vue. La marche libre nécessite WebGL 2.</p>'}
  </div>
+ ${pose?secretsBK.tableau():''}
  <button id="retour-visite" class="primary">Reprendre la visite ${icon('next')}</button>`);
  for(const b of all('[data-aller]'))b.onclick=()=>{
   const cible=b.dataset.aller;

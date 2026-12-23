@@ -1,15 +1,23 @@
-Baddies Kill • Collection 01 • Kiosque 0.14
+Baddies Kill • Collection 01 • Kiosque 0.16
 
-Bases des vêtements 3D
-Mint — Oversized T-Shirt
-https://mint.gg/free-3d-models/oversized-t-shirt
-Mint — White Tank Top
-https://mint.gg/free-3d-models/white-tank-top
+Marque, dessins, photos, films et textes des emballages
+Baddies Kill. Tous droits réservés.
 
-Les deux géométries d’origine sont proposées sous CC0 1.0.
-https://creativecommons.org/publicdomain/zero/1.0/
+Vêtements 3D
+Patrons dessinés d’après les pièces réelles, cousus et drapés par simulation dans Blender.
 
-Adaptations pour la collection Baddies Kill dans Blender et Three.js
-Maillage, plis, ourlets, éclairage, impression, mouvement et ouverture.
+Décor, façade, rue, objets et marques de fiction
+Créés pour cette boutique. Les marques des rayons, magazines et billets à gratter sont inventées. Rien de ce décor n’est en vente.
 
-La mention CC0 porte sur les bases Mint. Les illustrations, films et signes de la marque restent distincts. Voir aussi THREE-LICENSE.txt pour Three.js.
+Bruitages, musique et voix de la radio
+Générés avec ElevenLabs.
+
+Le chat Cartouche
+Image de départ générée avec ElevenLabs, mise en volume avec TRELLIS.2, reprise dans Blender.
+
+Moteur 3D
+Three.js, licence MIT. Voir THREE-LICENSE.txt.
+
+Polices
+Barlow Condensed, par Jeremy Tribby. IBM Plex Mono, par IBM. SIL Open Font License 1.1.
+https://openfontlicense.org

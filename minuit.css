@@ -77,11 +77,15 @@
 .emballage.cartouche img{width:100%;height:auto;display:block}
 /* Sachet de chips : deux faces dos à dos. */
 .sheet:has(#sachet){gap:14px}
-#sachet{position:relative;display:grid;place-items:center;min-height:300px;height:min(58dvh,620px);perspective:1400px;touch-action:manipulation}
-.tour-chips{position:relative;display:block;height:100%;aspect-ratio:608/926;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.75,.25,1);filter:drop-shadow(0 18px 16px #0005)}
+#sachet{position:relative;display:grid;place-items:center;min-height:230px;height:min(48dvh,560px);perspective:1400px;touch-action:manipulation;filter:drop-shadow(0 18px 16px #0005)}
+@media(max-height:640px){#sachet{height:36dvh;min-height:190px}}
+.tour-chips{position:relative;display:block;height:100%;aspect-ratio:608/926;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.75,.25,1)}
+/* L'ombre reste sur le bouton : un filtre sur l'élément tourné écraserait ses deux faces en une seule. */
 .tour-chips img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden}
 .tour-chips img:last-child{transform:rotateY(180deg)}
 #sachet.dos .tour-chips{transform:rotateY(180deg)}
 #sachet i{position:absolute;left:50%;top:22%;width:34px;height:27px;border-radius:52% 48% 55% 45%/60% 52% 48% 40%;background:radial-gradient(ellipse at 40% 35%,#ffe59a,#f3b53a 62%,#c67a1c);pointer-events:none}
 #croque{min-height:1.5em;font:17px/1.4 Arial,sans-serif;text-align:center}
-@media(prefers-reduced-motion:reduce){.tour-chips{transition:none}}
+#croque[hidden]{display:none}
+.sheet #aveu{text-align:left;min-height:118px}
+@media(prefers-reduced-motion:reduce){.tour-chips{transition:none}.sheet #aveu{animation:none}}

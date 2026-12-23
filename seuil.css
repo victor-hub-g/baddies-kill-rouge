@@ -1,0 +1,60 @@
+/* La devanture : bannière d'accueil, puis porte d'entrée du kiosque.
+   Le rideau et le zoom n'animent que des transformations : le chargement ne peut pas les figer. */
+.devanture{position:absolute;left:0;top:0;display:block;transform-origin:0 0;pointer-events:none}
+.devanture img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+.devanture .pierre{position:absolute;inset:0;display:block;background-size:100% 100%}
+.devanture .mur{inset:0;width:100%;height:100%}
+.devanture .leve{top:0;height:100%;opacity:0}
+.devanture .baie{position:absolute;overflow:hidden;display:block}
+#entrer .baie{background:#0b090a}
+.devanture .fer{left:0;top:0;width:100%;height:100%;will-change:transform}
+.devanture .baie:after{content:'';position:absolute;inset:0;background:linear-gradient(#000b,#0003 7%,#0000 17%);pointer-events:none}
+.pluie-bk{position:absolute;inset:-512px 0 0 0;background:url(media/seuil/pluie.webp) 0 0/512px;opacity:.62;pointer-events:none;animation:pluie-bk .62s linear infinite;will-change:transform}
+.pluie-bk+.pluie-bk{background-size:330px;opacity:.36;inset:-330px 0 0 0;animation:pluie-loin .55s linear infinite}
+@keyframes pluie-bk{to{transform:translate3d(-61px,512px,0)}}
+@keyframes pluie-loin{to{transform:translate3d(-40px,330px,0)}}
+/* Le néon de la couronne grésille de temps en temps. */
+.neon-bk{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#0a0508e6,#0a050899 55%,#0a050800);opacity:0;animation:neon-bk 7.3s steps(1) infinite}
+@keyframes neon-bk{0%,61%{opacity:0}62%{opacity:.75}63%{opacity:.05}65%{opacity:.6}66.5%{opacity:0}90%{opacity:0}91%{opacity:.5}91.8%{opacity:0}}
+
+#entrer{position:relative;display:block;width:100%;height:clamp(290px,min(33.5vw,60svh),760px);overflow:hidden;background:#0c0708;color:#fff;isolation:isolate;text-align:center}
+#entrer:before,#entrer:after{content:none}
+#entrer .fer{transition:transform .55s cubic-bezier(.2,.9,.25,1)}
+#entrer .leve{transition:opacity .4s}
+#entrer .lueur{position:absolute;inset:0;background:linear-gradient(#ffdca600 40%,#ffcf8f);opacity:0;transition:opacity .4s}
+#entrer .salle{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+@media(hover:hover){
+ #entrer:hover .fer,#entrer:focus-visible .fer{transform:translate3d(0,-15%,0)}
+ #entrer:hover .leve,#entrer:focus-visible .leve{opacity:.55}
+}
+#entrer:active .fer{transform:translate3d(0,-9%,0)}
+#entrer:focus-visible{outline:3px solid #2350ff;outline-offset:-5px}
+#entrer .invitation{position:absolute;left:50%;bottom:clamp(11px,1.5vw,26px);top:auto;right:auto;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:0;z-index:2}
+#entrer .visite{white-space:nowrap;margin:0;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;gap:11px;background:#da080a;color:#fff;font:700 clamp(20px,1.55vw,27px)/1 BK,Impact,sans-serif;letter-spacing:.015em;text-transform:uppercase;box-shadow:0 3px 0 #6d0305,0 10px 26px #000a;transition:transform .16s,box-shadow .16s}
+#entrer .visite svg{width:20px;height:20px;rotate:-90deg;stroke-width:2.6}
+#entrer .adresse{position:absolute;left:max(env(safe-area-inset-left),var(--gouttiere));bottom:clamp(13px,1.6vw,28px);z-index:2;font:12px/1.5 Code,monospace;letter-spacing:.05em;text-align:left;text-shadow:0 1px 6px #000,0 0 2px #000}
+@media(hover:hover){#entrer:hover .visite{transform:translateY(-3px);box-shadow:0 6px 0 #6d0305,0 16px 30px #000a}}
+@media(max-aspect-ratio:62/100){
+ #entrer{height:clamp(300px,52svh,112vw)}
+ #entrer .adresse{display:none}
+ #entrer .visite{min-height:46px;font-size:21px}
+}
+@media(max-height:500px){#entrer{height:min(74svh,46vw)}}
+
+#seuil{position:fixed;inset:0;z-index:30;overflow:hidden;cursor:pointer;touch-action:none;contain:strict;user-select:none}
+#seuil.noir{background:#0c0708}
+#seuil[hidden]{display:none}
+#seuil .cadre{position:absolute;inset:0;overflow:hidden}
+#seuil .devanture{will-change:transform}
+#seuil .averse{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#attente-bk{position:absolute;left:50%;bottom:max(env(safe-area-inset-bottom),clamp(18px,4.4vh,46px));transform:translateX(-50%);max-width:88vw;padding:9px 15px 8px;background:#0d0a0cde;color:#fff4e2;font:700 clamp(18px,1.5vw,25px)/1.05 BK,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;text-align:center;white-space:nowrap;opacity:0;transition:opacity .3s}
+#attente-bk.visible{opacity:1}
+#shop.sous-seuil{display:block!important;will-change:transform;transform-origin:50% 44%}
+#shop .retour-salle{position:absolute;inset:0;z-index:4;width:100%;height:100%;object-fit:cover;object-position:50% 60%;opacity:0;pointer-events:none}
+#shop.sous-seuil :is(nav,footer,#stick,#spots,#near,#pack-pin,#guide,#aide,#cam-pin,.edges,#skip){visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){
+ .pluie-bk,.neon-bk{animation:none}.neon-bk{opacity:0}
+ #entrer .fer,#entrer .leve,#entrer .visite{transition:none}
+}
+#renoncer{position:absolute;top:max(env(safe-area-inset-top),16px);left:max(env(safe-area-inset-left),16px);min-height:44px;padding:0 16px;background:#0d0a0ce6;color:#fff4e2;border:1px solid #fff5;font:700 18px/1 BK,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase}
+#renoncer[hidden]{display:none}

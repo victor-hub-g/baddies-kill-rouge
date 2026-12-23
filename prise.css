@@ -1,13 +1,14 @@
 /* Visée et prise en main */
-#regard{margin-right:8px;width:43px;min-width:40px;padding:0;justify-content:center}
-#regard svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+#regard,#son{margin-right:8px;width:43px;min-width:40px;padding:0;justify-content:center}
+#regard svg,#son svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+#son[aria-pressed=false] svg{color:#ff5a4a}
 #commandes{display:grid;gap:12px}
 #commandes label{display:flex;align-items:center;justify-content:space-between;font:18px BK;letter-spacing:.03em;text-transform:uppercase;gap:12px;border-bottom:1px solid #14121226;padding:16px 0}
 #commandes input{accent-color:#c41025}
 #commandes input[type=checkbox]{width:22px;height:22px}
 #commandes input[type=range]{width:44%;min-height:36px}
 #commandes p{font:15px/1.45 Arial}
-@media(max-width:670px){nav #regard{width:36px;min-width:34px}nav #plan{margin-right:auto}}
+@media(max-width:670px){nav :is(#regard,#son){width:36px;min-width:34px}nav #plan{margin-right:auto}}
 .en-main :is(nav,footer,#stick,#spots,#near,#pack-pin,#guide,#aide,.edges){visibility:hidden!important}
 #prise{position:fixed;inset:0;z-index:12;display:grid;grid-template-columns:1fr clamp(310px,29vw,430px);padding-right:clamp(34px,6.6vw,130px);color:#fff8e9;pointer-events:auto;touch-action:none;user-select:none;isolation:isolate}
 #prise-espace{position:relative;cursor:grab;outline:none;touch-action:none}
@@ -37,8 +38,6 @@
 .edition-actions button[aria-pressed=true]{color:white;background:#141315}
 @media(max-width:700px){.edition-actions button{padding:7px 4px;font-size:15px}#prise[data-etat=pret] .code-bk{display:none}#prise[data-etat=pret] .trace-bk{padding-bottom:5px}}
 #prise-choix .sizes{margin:0}
-#barre-pli{height:3px;background:#14131820}
-#barre-pli i{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0);background:#d61320}
 .code-bk{margin:20px auto 6px;height:28px;width:62%;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 3px,currentColor 3px 4px,transparent 4px 7px,currentColor 7px 11px,transparent 11px 14px,currentColor 14px 15px,transparent 15px 17px,currentColor 17px 20px,transparent 20px 21px)}
 .detail-prise button{font:700 16px BK;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;min-height:32px}
 @media(max-aspect-ratio: 1/1),(max-width:680px) and (min-height:500px){
@@ -90,3 +89,49 @@
 .couleurs-bk .bleu:before{background:#0a74c4}
 .couleurs-bk button[aria-pressed=true]{background:#141315;color:#fff;border-color:#141315}
 .sheet:has(#paquet) .couleurs-bk button[aria-pressed=true]{background:#fff7e6;color:#141315}
+/* Les chips : contrôle de composition ligne par ligne, puis l'aveu. */
+#compo{list-style:none;margin:0;padding:0;font:15px/1 Code}
+#compo li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dotted #817c70;animation:ligne-compo .16s ease-out}
+#compo li b{font:700 23px/1 BK}
+#compo .total{border-bottom:0;border-top:2px solid #14121a;margin-top:-1px;font-weight:700}
+#compo .suspect b,#compo .suspect span{color:#c80f1c}
+@keyframes ligne-compo{from{opacity:0;transform:translateY(5px)}}
+#aveu:empty{display:none}
+#aveu{animation:aveu .32s cubic-bezier(.2,1.5,.4,1)}
+#aveu strong{display:inline-block;background:#d40f1b;color:#fff8e9;font:700 clamp(27px,2.35vw,38px)/1 BK;text-transform:uppercase;padding:7px 11px 6px;rotate:-2deg;margin:0 0 11px -3px}
+#aveu p{margin:0;font:700 17px/1.42 Arial}
+#aveu small{display:block;margin-top:8px;font:13px/1.4 Arial;letter-spacing:0;text-transform:none;color:#5d574d}
+/* L'aveu prend la place : il ne reste que les lignes qui comptent. */
+#compo:has(~ #aveu strong) li:not(.total,.suspect){display:none}
+#compo:has(~ #aveu strong) .total{border-top:0;border-bottom:1px dotted #817c70}
+@keyframes aveu{from{opacity:0;transform:scale(1.14)}}
+#croque{min-height:2.7em;margin:0}
+.miette{position:absolute;left:50%;top:44%;width:22px;height:15px;border-radius:55% 45% 60% 40%;background:radial-gradient(circle at 35% 30%,#ffe08a,#e8a52e 62%,#b5691a);pointer-events:none}
+@media(max-aspect-ratio: 1/1),(max-width:680px) and (min-height:500px){
+ #prise:has(#compo){grid-template-rows:minmax(0,1fr) auto}
+ #compo{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;font-size:13px}
+ #compo li{padding:4px 0}#compo li b{font-size:17px}
+ #compo .total{border-top:0;border-bottom:1px dotted #817c70;margin:0}
+ #aveu strong{font-size:25px;margin-bottom:6px}#aveu p{font-size:15px;line-height:1.35}#aveu small{font-size:12px;margin-top:4px}
+}
+@media(max-height:675px){#compo li{padding:3px 0}#compo li b{font-size:17px}#aveu p{font-size:15px}}
+/* Le mur des clichés */
+.cliche-bk{position:relative;display:grid;place-items:center;background:#141014;padding:14px;overflow:hidden}
+.cliche-bk canvas{display:block;width:auto;max-width:100%;height:min(40svh,440px);box-shadow:0 8px 26px #0008}
+.eclair-bk{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.fiche-cliche{display:grid;gap:13px}
+.fiche-cliche label{display:grid;gap:5px;font:700 16px/1 BK;letter-spacing:.03em;text-transform:uppercase}
+.fiche-cliche label[hidden]{display:none}
+.fiche-cliche :is(input,select){min-height:46px;padding:0 12px;border:2px solid #14121a;border-radius:0;background:#fffdf6;color:#14121a;font:700 21px/1 BK;letter-spacing:.02em;text-transform:uppercase;width:100%}
+.fiche-cliche input::placeholder{color:#14121a66}
+.fiche-cliche :is(input,select):focus-visible{outline:3px solid #2350ff;outline-offset:1px}
+/* Secrets, dans le plan */
+.secrets-bk{border-top:2px solid #14121a;padding-top:12px;margin-top:4px}
+.secrets-bk h3{margin:0}.secrets-bk strong{font:700 26px/1 BK;color:#c80f1c}
+.secrets-bk ul{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.secrets-bk li{font:700 15px/1 BK;letter-spacing:.03em;text-transform:uppercase;padding:7px 9px 6px;border:1px dashed #14121a66;color:#14121a88}
+.secrets-bk li.vu{background:#14121a;color:#fff6e4;border-style:solid;border-color:#14121a}
+
+/* Touche E, pour la marche au clavier */
+#touche-e{position:absolute;left:0;top:0;z-index:3;min-width:34px;height:34px;display:grid;place-items:center;background:#fff6e4;color:#14121a;border:2px solid #14121a;border-bottom-width:4px;border-radius:7px;font:700 20px/1 BK,Impact,sans-serif;pointer-events:none;box-shadow:0 3px 12px #000a}
+#touche-e[hidden]{display:none}

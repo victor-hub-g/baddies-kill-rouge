@@ -82,28 +82,15 @@ function stickerBK(couleur){
   const c=document.createElement('canvas');c.width=840;c.height=1440;
   const x=c.getContext('2d');
   x.beginPath();x.roundRect(0,0,840,1440,44);x.fillStyle='#fffdf8';x.fill();
-  x.save();x.beginPath();x.roundRect(30,30,780,1380,22);x.clip();
-  x.drawImage(image,30,30,780,1380);x.restore();
+  // Le dessin entier, jamais recadré : le bord blanc absorbe l'écart de format.
+  const h=780*image.height/image.width,y=(1440-h)/2;
+  x.save();x.beginPath();x.roundRect(30,y,780,h,22);x.clip();
+  x.drawImage(image,30,y,780,h);x.restore();
   return c
  })().catch(e=>{delete tiragesBK[couleur];throw e})
 }
-let bruit;
-function froisser(){
- if(!window.AudioContext||document.hidden)return;
- try{
-  bruit??=new AudioContext();
-  if(bruit.state==='suspended')bruit.resume().catch(()=>{});
-  const t=bruit.currentTime,son=bruit.createBufferSource(),gain=bruit.createGain();
-  const buf=bruit.createBuffer(1,Math.floor(bruit.sampleRate*.16),bruit.sampleRate),samples=buf.getChannelData(0);
-  let prev=0;
-  for(let i=0;i<samples.length;i++){
-   const k=i/samples.length;
-   prev=.52*prev+.48*(Math.random()*2-1);
-   samples[i]=prev*(Math.exp(-k*30)+.57*Math.exp(-Math.abs(k-.44)*16))
-  }
-  son.buffer=buf;gain.gain.value=.18;son.connect(gain);gain.connect(bruit.destination);son.start(t)
- }catch{}
-}
+// Même mixeur que le reste de la boutique : le silence choisi vaut aussi pour la visite sans 3D.
+const froisser=(nom='paquet')=>sonBK.jouer(nom);
 function ouvrirPaquet(point){
  show('Baddies Kill &nbsp; / &nbsp; Stickers',`<h2 id="heading">Le paquet</h2>
   <button id="paquet" aria-label="Ouvrir le paquet de stickers" aria-expanded="false">
@@ -183,7 +170,7 @@ $('#pack-pin').onclick=e=>{
 function billetOr(){
  show('Genève',`<h2 id="heading">Le billet d’or</h2>
   <div id="dorure"><canvas width="840" height="1440" aria-label="Sticker doré Baddies Kill"></canvas></div>
-  <p>Un sticker caché dans le chocolat suisse.</p>
+  <p>Planqué dans une tablette. Quelqu’un comptait revenir le chercher.</p>
   <div class="end"><button class="primary" id="garder-or" disabled>Enregistrer le sticker</button>
   <button class="secondary" id="ranger-or">Retour aux rayons</button></div>`);
  const surface=$('#dorure canvas'),g=surface.getContext('2d'),save=$('#garder-or');
@@ -204,7 +191,7 @@ function billetOr(){
  }).catch(()=>{save.textContent='Sticker indisponible'})
 }
 function minuitGeneve(){
- show('Genève &nbsp; / &nbsp; 00 h 00',`<h2 id="heading">La sortie du kiosque</h2>
+ show('La montre &nbsp; / &nbsp; 3 h 17',`<h2 id="heading">Arrêtée à la sortie du kiosque</h2>
   <video class="screen" loop controls playsinline muted src="media/films/minuit.mp4"></video>
   <div class="end"><button class="primary" id="ranger-montre">Retour aux rayons</button></div>`);
  $('#ranger-montre').onclick=closePanel;
@@ -215,7 +202,7 @@ function minuitGeneve(){
 function sachetChips(point){
  show('Rayon salé',`<h2 id="heading">Chips Baddies Kill</h2>
   <button id="sachet" aria-label="Croquer une chips"><span class="tour-chips"><img alt="Sachet de chips Baddies Kill, face" src="media/emballages/chips-face.webp"><img alt="Composition et effets secondaires" src="media/emballages/chips-dos.webp"></span></button>
-  <p id="croque" role="status">Touche le sachet pour en croquer une.</p>
+  <p id="croque" role="status">Touche le sachet pour en croquer une.</p><div id="aveu" role="status"></div>
   <div class="end"><button class="primary" id="tourner-chips">Lire la composition</button><button class="secondary" id="ranger-chips">Retour aux rayons</button></div>`);
  depuisRayon(point);
  const zone=$('#sachet'),texte=$('#croque'),tourner=$('#tourner-chips');
@@ -223,7 +210,7 @@ function sachetChips(point){
  let n=0,dos=false;
  zone.onclick=()=>{
   texte.textContent=effets[n];n=(n+1)%effets.length;
-  froisser();
+  froisser('chips');
   if(reduced.matches)return;
   zone.firstElementChild.animate([{rotate:'0deg'},{rotate:'-3deg',scale:'.97'},{rotate:'2.4deg',scale:'1.02'},{rotate:'0deg'}],{duration:330,easing:'ease-out'});
   for(let i=0;i<9;i++){
@@ -235,6 +222,12 @@ function sachetChips(point){
     {duration:900+300*Math.random(),easing:'cubic-bezier(.2,.6,.5,1)'}).onfinish=()=>c.remove()
   }
  };
- tourner.onclick=()=>{dos=!dos;zone.classList.toggle('dos',dos);tourner.textContent=dos?'Voir la face':'Lire la composition'};
+ let chute=0;
+ tourner.onclick=()=>{
+  dos=!dos;zone.classList.toggle('dos',dos);tourner.textContent=dos?'Voir la face':'Lire la composition';
+  // Le temps de lire « pommes de terre : 0 % », puis le sachet avoue.
+  clearTimeout(chute);texte.hidden=dos;$('#aveu').innerHTML='';
+  if(dos)chute=setTimeout(()=>{const a=$('#aveu');if(a){a.innerHTML=aveuChips;secretsBK.annoncer('chips','Les chips ont avoué.')}},reduced.matches?0:1500)
+ };
  $('#ranger-chips').onclick=closePanel
 }

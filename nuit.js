@@ -45,6 +45,7 @@ function depuisRayon(point){
 }
 function ancienEmballage(code,id,point){
  if(code.startsWith('pack'))return ouvrirPaquet(point);
+ if(code.startsWith('chips'))return sachetChips(point);
  const boisson=code.startsWith('can'),num=Number(code.at(-1));
  const p=pieces.get(id||(boisson?rayons.canettes:rayons.cartouches)[num]);
  if(!p){help('Pièce indisponible');return}
@@ -76,6 +77,8 @@ function highlight(name){
  route=name;
  all('[data-zone]').forEach(b=>{b.classList.toggle('active',b.dataset.zone===name);b.setAttribute('aria-pressed',String(b.dataset.zone===name))})
 }
+const held=new Set();
+sonBK.relier($('#son'));
 $('#regard').onclick=()=>{
  if(!visit?.regard)return;
  const vue=visit.regard,c=vue.parametres();
@@ -97,27 +100,33 @@ function selectThing(k,point){
   if(visit?.prendre&&rayons.portants.includes(k))return emballage('mur:'+k,point);
   article(k,null,false);depuisRayon(point);return
  }
- if(/^(pack|case|can)\d+$/.test(k))return emballage(k,point);
+ if(/^(pack|case|can|chips)\d+$/.test(k))return emballage(k,point);
  if(/^film[0-2]$/.test(k))return cinema(clips[Number(k.at(-1))].id);
  switch(k){
-  case 'souvenir1':return billetOr();
-  case 'souvenir2':return minuitGeneve();
+  case 'souvenir1':billetOr();return secretsBK.annoncer('lingot','Le lingot est à toi.');
+  case 'souvenir2':minuitGeneve();return secretsBK.annoncer('montre','Elle retarde depuis toujours.');
   case 'souvenir3':return sachetChips(point);
   case 'retro':return anciensFilms();
   case 'tele':return special();
   case 'cart':return cart();
   case 'items':return liste();
   case 'secret':return cinema('regard');
+  case 'radio':return help(secretsBK.noter('radio')+(posteBK.basculer()?sonBK.muet?'97.1 FM, en silence. Rallume le son en haut pour l’entendre.':'97.1 FM. La radio de celles qui ne dorment pas.':'Radio éteinte. Le silence aussi est louche.'));
+  case 'chat':return caresser();
+  case 'mugshot':clichesBK();return secretsBK.annoncer('mur','On t’a dans le fichier, maintenant.');
+  case 'chapka':return help(secretsBK.noter('chapka')+['Article 2 : on ne touche pas la chapka.','Elle a mordu quelqu’un en 2024. Il l’avait cherché.','Pas à vendre. Elle est de la famille.'][morsures++%3]);
   case 'door':return help('Baddies Kill · Les portes vitrées sont fermées.');
   case 'sticker':return emballage('pack0',point);
   case 'cam04':return cinema('surveillance');
   default:help('Pièce indisponible')
  }
 }
+// Le chat de la maison. Il a toujours raison (article 4 du règlement).
+const avisDuChat=['Cartouche te juge.','Cartouche te tolère.','Cartouche a déjà mangé. Deux fois.','Cartouche demande à voir la direction. C’est lui, la direction.','Il est 3 h 17. Cartouche dort.'];let caresses=0,morsures=0;
+function caresser(){sonBK.jouer('chat',{vitesse:.96+.08*Math.random(),mini:1600});visit?.reveiller?.();help(secretsBK.noter('chat')+avisDuChat[caresses++%avisDuChat.length])}
 function help(t){
  const g=$('#guide');clearTimeout(g.hide);g.textContent=t;g.hide=setTimeout(()=>g.textContent='',5100)
 }
-const held=new Set();
 addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>held.clear());
 
@@ -137,12 +146,13 @@ async function initRoom(){
    const secours=stillRoom();
    $('#aide').hidden=true;
    if(panel.open&&$('#carte'))closePanel();
-   if(live){visit=secours;visit.start('counter')}else resolve(secours);
+   const ancienne=visit;
+   if(live){visit=secours;visit.start('counter');setTimeout(()=>ancienne?.liberer?.(),0)}else resolve(secours);
    help('Visite guidée activée. Rechargez la page pour réessayer la 3D.')
   },{once:true})
  });
  async function preparer(){
-  await Promise.all([script('visite/donnees'),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK'),document.fonts.load('12px Code')]);
+  await Promise.all([script('visite/donnees'),script('visite/vetements'),script('visite/emballages'),script('visite/photos').catch(()=>{}),script('visite/chat').catch(()=>{}),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK').catch(()=>{}),document.fonts.load('12px Code').catch(()=>{})]);
   if(perdu)return perte;
   return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),total()+" €"]})
  }
@@ -159,7 +169,7 @@ async function ouvrirBoutique(){
   console.warn('Visite guidée',err.message);
   domRoom.hidden=false;live=true;visit=stillRoom();visit.start('counter')
  }
- performance.mark('scene');
+ performance.mark('scene');performance.mark('tissu');
  // Rien ne s'intercale entre cette première image et la marche.
  window.scenePrete=true;
  // Charger les trois plans après l'ouverture. Garder la vitre teintée si la rue est illisible.
@@ -178,12 +188,7 @@ async function ouvrirBoutique(){
    // Articles détaillés d'abord : le premier clic doit répondre tout de suite.
    .then(()=>{if(scene===visit&&!navigator.connection?.saveData)return scene.prechauffer?.()})
    .catch(()=>console.warn('Articles chargés à la demande'))
-   // Le mouvement des t-shirts passe en dernier. Sans lui, ils restent fixes.
-   .then(()=>{
-    if(scene!==visit||!scene.balancer||reduced.matches||navigator.connection?.saveData)return;
-    return script('visite/balancement').then(()=>scene===visit&&scene.balancer(window.BKbalancement))
-     .then(()=>performance.mark('tissu'))
-   }).catch(()=>{performance.mark('tissu-indisponible');console.warn('T-shirts fixes')})
+
  }
  if(skipped||reduced.matches)endIntro();
  else{
@@ -207,8 +212,21 @@ addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  if(k==='m'&&live&&!e.repeat){e.preventDefault();ouvrirPlan();return}
  if(k==='escape'&&live){auComptoir();return}
- if(moves.includes(k)){e.preventDefault();if(intro)endIntro();held.add(k)}
+ if(moves.includes(k)){e.preventDefault();if(intro)endIntro();held.add(k);guetter()}
+ if(k==='e'&&live&&!e.repeat&&visit.toucher){e.preventDefault();guetter();visit.toucher()}
 });
+/* Marche au clavier : une touche E se pose sur ce qui est à portée. C'est aussi le seul chemin vers les secrets
+   sans souris. Le premier mouvement de souris ou de doigt la retire. */
+let guet=0;
+const toucheE=document.createElement('kbd');toucheE.id='touche-e';toucheE.textContent='E';toucheE.hidden=true;toucheE.setAttribute('aria-hidden','true');domRoom.append(toucheE);
+function guetter(){
+ if(guet||!visit?.devant)return;
+ guet=setInterval(()=>{
+  const c=!shop.hidden&&live&&!panel.open&&!priseEnCours&&!enSurveillance&&visit.devant?.();toucheE.hidden=!c;
+  if(c)toucheE.style.transform='translate('+Math.round(c.x)+'px,'+Math.round(c.y)+'px) translate(-50%,-50%)'
+ },110)
+}
+for(const type of ['pointermove','pointerdown'])addEventListener(type,()=>{if(guet){clearInterval(guet);guet=0;toucheE.hidden=true}},{passive:true});
 // Visite guidée sur les navigateurs où aucun contexte WebGL 2 n'est disponible.
 function stillRoom(){
  $('#pack-pin').style.removeProperty('top');
@@ -218,7 +236,7 @@ function stillRoom(){
  const views=['cold','cafe','counter','billets','rack','door','home'];let current='counter',start;
  const controls={
    cafe:[],billets:[],
-   cold:rayons.canettes.map((id,i)=>['can'+i,pieces.get(id)?.nom||'Canettes',[20,50,80][i],53]),
+   cold:[['can1',pieces.get(rayons.canettes[1])?.nom||'Canettes',50,53]],
    counter:[['pack0','Stickers',37,39],...rayons.cartouches.map((id,i)=>['case'+i,pieces.get(id)?.nom||'Indisponible',[41,60][i],57]),['cart','Panier',74,65]],
    home:[['can1','Canettes',9,40],['pack0','Stickers',39,36],[rayons.portants[0],'Vêtements',91,44],['cart','Panier',64,46]],
    rack:rayons.portants.map((id,i)=>[id,pieces.get(id)?.nom||'Indisponible',[23,50,77][i],58]),

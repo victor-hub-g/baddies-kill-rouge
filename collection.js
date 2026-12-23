@@ -19,6 +19,10 @@ const editionsDisponibles=['rouge'];
 if(typeof window!=='undefined')window.editionsDisponibles=editionsDisponibles;
 // Contenu des paquets. Ce n'est pas un article du panier : aucun prix n'a été communiqué.
 const stickersBK=Object.freeze({id:'stickers',nom:'3 stickers',couleur:'Violet, rouge, bleu',pose:'face',statut:'demo'});
+// Les chips d'Abi. Elles n'existent pas : c'est toute la blague.
+const chipsBK=Object.freeze({id:'chips',nom:'Chips Baddies Kill',couleur:'Goût concept',pose:'face',statut:'demo'});
+// La chute, une fois la composition lue. Même texte avec ou sans 3D.
+const aveuChips='<strong>Haha, tu m’as trouvé.</strong><p>Je suis qu’un concept. J’existe pas vraiment. On a juste poussé le truc un peu loin.</p><small>Aucune chips n’a été maltraitée. Aucune n’a été produite non plus.</small>';
 const clips=[
  {id:'prise',title:'De main en main',time:'00:07',desc:'Au comptoir',piece:null},
  {id:'asphalte',title:'Baddies Kill',time:'00:09',desc:'Collection 01',piece:null},
@@ -35,7 +39,7 @@ function indexer(liste){
  const produits=new Map();
  for(const p of liste){
   const fiche={tailles:['S','M','L','XL'],statut:'demo',photo:p.id,...p};
-  if(!codeValide(p.id)||/^(radio|stickers|cart|door|secret|items|sticker|cam04|film\d+|can\d+|case\d+|pack\d+)$/.test(p.id)||
+  if(!codeValide(p.id)||/^(radio|stickers|cart|door|secret|items|sticker|chips|cam04|film\d+|can\d+|case\d+|pack\d+)$/.test(p.id)||
      produits.has(p.id)||!codeValide(fiche.photo)||(p.modele&&!codeValide(p.modele))||
      ![p.nom,p.couleur].every(v=>typeof v==='string'&&v.trim()&&!/[<>"&]/.test(v))||
      !Object.hasOwn(statuts,fiche.statut)||!['dos','face'].includes(p.pose)||
@@ -51,6 +55,7 @@ const emballages=new Map();
 for(const [type,ids] of [['pack',['stickers','stickers']],['case',rayons.cartouches],['can',rayons.canettes]]){
  ids.forEach((id,i)=>emballages.set(type+i,Object.freeze({type,id,code:type+i})))
 }
+emballages.set('chips0',Object.freeze({type:'chips',id:'chips',code:'chips0'}));
 if(!rayons.portants.length||new Set(rayons.portants).size!==rayons.portants.length||!rayons.portants.every(codeValide))throw Error('Emplacements distincts requis');
 if(rayons.cartouches.length!==2||rayons.canettes.length!==3)throw Error('Deux cartouches et trois frigos requis');
 for(const id of [...rayons.cartouches,...rayons.canettes])if(!rayons.portants.includes(id))throw Error('Emballage sans pièce au mur');

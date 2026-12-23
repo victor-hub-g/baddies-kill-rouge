@@ -27,23 +27,26 @@ const gestes={
  mur:{titre:'Sur le portant',action:'Retourner',court:'Voir l’emballage',aide:'Glisse pour tourner',fleche:'↔',lieu:'Collection 01'},
  pack:{titre:'Le paquet',contenu:'Trois stickers à l’intérieur',action:'Soulève le rabat',court:'Ouvrir le paquet',aide:'Tire vers le haut',fleche:'↑',lieu:'Comptoir'},
  case:{titre:'La cartouche',action:'Tire le tiroir',court:'Ouvrir la cartouche',aide:'Glisse vers la droite',fleche:'→',lieu:'Comptoir'},
+ chips:{titre:'Chips Baddies Kill',contenu:'125 g, paraît-il',action:'Croquer',court:'Lire la composition',aide:'Glisse pour tourner',fleche:'↔',lieu:'La dalle'},
  can:{titre:'La canette',action:'Lève la languette',court:'Ouvrir la canette',aide:'Tire vers le haut',fleche:'↑',lieu:'Cold Store'}
 };
 function annulerPrise(){priseEnCours?.fin()}
 function emballage(code,point,id){
  if(priseEnCours||enSurveillance)return;
  const mur=code.startsWith('mur:');
- const fiche=mur?{type:'mur',id:code.slice(4)}:emballages.get(code),tirage=fiche?.type==='pack',p=tirage?stickersBK:pieces.get(id||fiche?.id);
+ const fiche=mur?{type:'mur',id:code.slice(4)}:emballages.get(code),tirage=fiche?.type==='pack',sac=fiche?.type==='chips',p=tirage?stickersBK:sac?chipsBK:pieces.get(id||fiche?.id);
  if(!fiche||id&&id!==fiche.id&&p?.emballage!==code)return help('Emballage incompatible');
  if(!p||!live)return help('Pièce indisponible');
  const {type}=fiche,def=gestes[type];
- if(!visit.prendre)return ancienEmballage(code,p.id,point);
+ // Sans moteur, ou sans le fichier du sachet, la fiche à plat prend le relais.
+ if(!visit.prendre||sac&&!window.BKchips)return ancienEmballage(code,p.id,point);
  if(panel.open){closePanel();screens()}
  panel.replaceChildren();
  if(intro)endIntro();
  const vue=visit,avant=document.activeElement,ctrl=new AbortController(),opts={signal:ctrl.signal};
  let vol=0,geste=0,cible=0,angle=0,butAngle=0,etat='approche',drag=null,ouvert=false,stop=false,taille=null,seul=false;
  let zone,refaire=true,suivant=null,devant=1,rangs=[-1,0,1],inspecter=false,tilt=0;
+ let lecture=0,butLecture=0,concept=0,butConcept=0,secousse=0,lu=false,dosVu=0,bouchees=0;
  let chrono=0,depart=0,retard=false,passer=false,tiltInitial=0,sansBoite=0;
  const horizontal=type==='case',limiteGeste=horizontal?.27:.21;
  const boite=priseUI;
@@ -57,7 +60,6 @@ function emballage(code,point,id){
     <h2 id="titre-prise">${def.titre}</h2>
     <div id="prise-choix" aria-live="polite">
      <p>${def.contenu||p.nom}</p>
-     <div id="barre-pli" aria-hidden="true"><i></i></div>
      <button id="deballer" disabled class="primary">${def.court} ${icon('next')}</button>
     </div>
     <div class="code-bk" aria-hidden="true"></div>
@@ -66,7 +68,7 @@ function emballage(code,point,id){
   <button id="ranger" aria-label="Ranger et revenir en boutique" class="pill">${icon('close')} <span>Ranger</span></button>`;
  portesBK.kiosque(p,boite);
  const piste=sonBK.session(type,boite,ctrl.signal),son=piste.activer;
- const espace=$('#prise-espace'),choix=$('#prise-choix'),barre=$('#barre-pli i'),action=$('#deballer');
+ const espace=$('#prise-espace'),choix=$('#prise-choix'),action=$('#deballer');
  function mesure(){zone=espace.getBoundingClientRect();refaire=true}
  function phase(e){etat=e;boite.dataset.etat=e}
  function fin(suite){
@@ -82,7 +84,7 @@ function emballage(code,point,id){
  function ranger(){
   if(etat==='retour')return;
   if(etat==='approche'||reduced.matches){fin(suivant);return}
-  drag=null;cible=tilt=butAngle=0;phase('retour');
+  drag=null;cible=tilt=butAngle=0;phase('retour');if(mur)sonBK.jouer('cintre',{volume:.8,vitesse:.93,delai:.22});
   $('#prise-infos').inert=true;espace.focus({preventScroll:true})
  }
  function changer(code){
@@ -102,6 +104,46 @@ function emballage(code,point,id){
    b.onclick=()=>changer(code);choix.append(b)
   }
   mesure()
+ }
+ // Le sachet : on croque, on lit, et la composition finit par avouer.
+ const dansLeSachet=['Confiance excessive : +10 %.','Paroles non filtrées. C’est parti.','Absence de remords confirmée.','Risque d’addiction : élevé. Encore une ?','Le sachet est vide. Il l’était déjà.'];
+ const composition=[['Arrogante','80 %'],['Dangereuse','60 %'],['Charismatique','90 %'],['Imprévisible','85 %'],['Addictive','100 %'],['Total','415 %'],['Pommes de terre','0 %'],['Existence','0 %']];
+ function deguster(){
+  ouvert=true;phase('mur');espace.setAttribute('aria-label','Sachet de chips. Entrée pour en croquer une, flèches pour tourner');
+  $('#titre-prise').textContent=p.nom;$('#edition').textContent='GOÛT CONCEPT';
+  choix.innerHTML='<p id="croque" role="status">Touche le sachet pour en croquer une.</p><button id="lire" class="primary">Lire la composition</button><button id="croquer" class="secondary">En croquer une</button>';
+  $('#lire').onclick=lireComposition;$('#croquer').onclick=croquer;mesure()
+ }
+ function croquer(){
+  if(etat!=='mur')return;
+  const t=$('#croque');if(t)t.textContent=dansLeSachet[bouchees++%dansLeSachet.length];
+  sonBK.jouer('chips',{vitesse:.94+.12*Math.random()});if(reduced.matches)return;
+  secousse=1;refaire=true;
+  for(let i=0;i<10;i++){
+   const c=document.createElement('i'),a=Math.PI*(1.12+.76*Math.random()),d=90+120*Math.random();c.className='miette';espace.append(c);
+   c.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${200*Math.random()}deg)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(a)*d*1.5}px,${Math.sin(a)*d+280}px) rotate(${520*Math.random()}deg)`,opacity:0}],{duration:900+300*Math.random(),easing:'cubic-bezier(.2,.6,.5,1)'}).onfinish=()=>c.remove()
+  }
+ }
+ const attendre=ms=>new Promise(r=>setTimeout(r,reduced.matches?0:ms));
+ async function lireComposition(){
+  if(lu||etat!=='mur')return;lu=true;
+  const tour=Math.PI*2;butAngle=Math.round((angle-Math.PI)/tour)*tour+Math.PI;tilt=0;butLecture=1;refaire=true;
+  $('#edition').textContent='CONTRÔLE QUALITÉ';
+  choix.innerHTML='<ul id="compo" aria-label="Composition vérifiée"></ul><div id="aveu" role="status"></div>';mesure();
+  await attendre(620);
+  for(const [i,[nom,part]] of composition.entries()){
+   if(stop||etat!=='mur')return;
+   const l=document.createElement('li');l.innerHTML='<span>'+nom+'</span><b>'+part+'</b>';if(i>4)l.className=i===5?'total':'suspect';$('#compo').append(l);sonBK.jouer('clic');
+   await attendre(i<4?170:i===4?420:i===5?700:620)
+  }
+  if(stop||etat!=='mur')return;
+  await attendre(260);if(stop||etat!=='mur')return;
+  butLecture=0;butConcept=1;setTimeout(()=>{const t=secretsBK.noter('chips');if(t)help(t+'Les chips ont avoué.')},stop?0:200);sonBK.jouer('scratch');
+  $('#aveu').innerHTML=aveuChips;
+  const garder=document.createElement('button'),encore=document.createElement('button');garder.className='primary';garder.textContent='Promis, je dis rien';garder.onclick=ranger;encore.className='secondary';encore.textContent='En croquer une quand même';
+  encore.onclick=()=>{butConcept=0;butAngle=Math.round(angle/tour)*tour;lu=false;dosVu=-1e9;deguster();croquer()};
+  choix.append(garder,encore);mesure();
+  await attendre(3400);if(!stop&&etat==='mur'){butConcept=.0;refaire=true}
  }
  function montrer(){
   ouvert=true;phase('piece');espace.setAttribute('aria-label','Faire tourner '+p.nom+' en glissant ou avec les flèches');
@@ -140,8 +182,8 @@ function emballage(code,point,id){
   const choisir=i=>{devant=i;refaire=true;boutons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))};
   boutons.forEach((b,i)=>b.onclick=()=>choisir(i));choisir(devant);
   const sauver=$('#sauver-sticker');
-  sauver.onclick=()=>stickerBK(teintes[devant]).then(c=>exporter(c,'Baddies-Kill-Sticker-'+teintes[devant]))
-   .catch(()=>{sauver.textContent='Sticker indisponible, réessayer'});
+  sauver.onclick=()=>{const teinte=teintes[devant];stickerBK(teinte).then(c=>exporter(c,'Baddies-Kill-Sticker-'+teinte))
+   .catch(()=>{sauver.textContent='Sticker indisponible, réessayer'})};
   $('#retourner').onclick=()=>butAngle+=Math.PI;$('#rejouer').onclick=replier;
   if(document.activeElement===document.body)espace.focus({preventScroll:true});
   mesure()
@@ -151,11 +193,11 @@ function emballage(code,point,id){
    choix.replaceChildren();$('#titre-prise').textContent=def.titre;
    $('#indication').innerHTML=`<span>${def.fleche}</span> ${def.aide}`
  }
- const debut=choix.firstElementChild,rail=barre.parentElement;
+ const debut=choix.firstElementChild;
  function armer(){
   phase('pret');action.disabled=false;
   espace.setAttribute('aria-label',def.action+'. '+def.aide+' ou appuie sur Entrée');
-  choix.replaceChildren(debut,rail,action);taille=null;
+  choix.replaceChildren(debut,action);taille=null;
   inspecter=false;tilt=0;
   if(type!=='can'){
    const outils=document.createElement('div');outils.className='edition-actions';
@@ -182,7 +224,7 @@ function emballage(code,point,id){
  function avancement(t){
   geste=Math.max(0,Math.min(1,t));
   piste.suivre(geste);
-  barre.style.transform='scaleX('+geste+')';refaire=true
+  refaire=true
  }
  action.onclick=ouvrir;
  $('#ranger').onclick=ranger;
@@ -209,23 +251,23 @@ function emballage(code,point,id){
  function relacher(e,annule){
   if(e.pointerId!==drag?.id)return;
   const clic=!drag.bouge;drag=null;
-  if(ouvert||inspecter){if(clic&&!annule)butAngle+=Math.PI;return}
+  if(ouvert||inspecter){if(clic&&!annule){if(sac){if(!lu)croquer()}else butAngle+=Math.PI}return}
   if(!annule&&(clic||geste>=limiteGeste))ouvrir();else cible=0
  }
  espace.onpointerup=e=>relacher(e,false);
  espace.onpointercancel=espace.onlostpointercapture=e=>relacher(e,true);
- espace.onclick=e=>{if(etat!=='retour'&&e.detail===0)ouvert?butAngle+=Math.PI:ouvrir()};
+ espace.onclick=e=>{if(etat!=='retour'&&e.detail===0)sac?croquer():ouvert?butAngle+=Math.PI:ouvrir()};
  addEventListener('keydown',e=>{
   if(portesBK.active())return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();ranger();return}
   if(e.key==='Tab'){
-   const elems=[espace,...boite.querySelectorAll(':is(button,select):not(:disabled):not([inert] *)')];
+   const elems=[espace,...[...boite.querySelectorAll(':is(button,select):not(:disabled):not([inert] *)')].filter(b=>b.getClientRects().length)];
    const k=elems.indexOf(document.activeElement);
    e.preventDefault();elems[(k+(e.shiftKey?-1:1)+elems.length)%elems.length]?.focus();return
   }
   if(etat==='ouverture'&&retard&&['Enter',' '].includes(e.key)&&!e.repeat){passer=true;e.preventDefault();return}
   if(e.target!==espace||etat==='retour')return;
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)ouvert?butAngle+=Math.PI:ouvrir()}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)sac?croquer():ouvert?butAngle+=Math.PI:ouvrir()}
   if(e.key.startsWith('Arrow')){
    e.preventDefault();
    if((ouvert||inspecter)&&['ArrowLeft','ArrowRight'].includes(e.key))butAngle+=e.key==='ArrowLeft'?-.34:.34;
@@ -242,7 +284,8 @@ function emballage(code,point,id){
    boite.dataset.uid=uid;
    boite.dataset.serie=style;
    $('#edition').textContent='BK  /  '+style.toUpperCase();
-   phase('prise');mesure()
+   phase('prise');mesure();
+   if(mur)sonBK.jouer('cintre');else if(sac)sonBK.jouer('chips',{volume:.5,vitesse:.8});else sonBK.jouer('paquet',{volume:.5,vitesse:.8})
   },
   update(dt){
    if(stop)return null;
@@ -250,7 +293,7 @@ function emballage(code,point,id){
    let change=false;
    if(etat==='prise'){
     vol=calme?1:Math.min(1,vol+dt/.48);change=true;
-    if(vol>=1)mur?consulter():armer()
+    if(vol>=1)mur?consulter():sac?deguster():armer()
    }
    if(etat==='ouverture'&&!calme){
     chrono+=Math.min(.056,dt);tilt=tiltInitial*(1-Math.min(1,chrono/.28));
@@ -282,8 +325,18 @@ function emballage(code,point,id){
     const but=(i-devant+4)%3-1,ecart=but-rangs[i];
     if(ecart){rangs[i]=calme||Math.abs(ecart)<.004?but:rangs[i]+ecart*(1-Math.exp(-dt*9));change=true}
    }
+   if(sac){
+    const vers=(x,b,v)=>calme||Math.abs(b-x)<.004?b:x+(b-x)*(1-Math.exp(-dt*v));
+    if(etat==='retour')butLecture=butConcept=0;
+    if(lecture!==butLecture){lecture=vers(lecture,butLecture,7);change=true}
+    if(concept!==butConcept){concept=vers(concept,butConcept,2.6);change=true}
+    if(concept>.01)change=true;
+    if(secousse){secousse=Math.max(0,secousse-dt*2.8);change=true}
+    // Retourné à la main et laissé de dos : on a compris que tu lisais.
+    if(!lu&&!drag&&etat==='mur'&&Math.cos(angle)<-.8){dosVu+=dt;change=true;if(dosVu>1.3)lireComposition()}else if(dosVu>0)dosVu=0
+   }
    change=change||refaire;refaire=false;
-   return {vol,geste,angle,tilt,zone,change,sansBoite,rangs}
+   return {vol,geste,angle,tilt,zone,change,sansBoite,rangs,lecture,concept,secousse}
   }
  };
  priseEnCours=animation;held.clear();shop.inert=true;shop.classList.add('en-main');

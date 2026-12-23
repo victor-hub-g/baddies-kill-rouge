@@ -63,3 +63,7 @@
  #spots .article-3d{width:32px;height:32px}
  #spots .article-3d::after{position:absolute;content:'';inset:-6px}
 }
+/* Tant que l'aide des premières secondes est là, les messages passent au-dessus d'elle. */
+#shop:has(#aide:not([hidden])) #guide{bottom:calc(155px + env(safe-area-inset-bottom))}
+@media(max-width:745px),(pointer:coarse){#shop:has(#aide:not([hidden])) #guide{bottom:calc(200px + env(safe-area-inset-bottom))}}
+@media(max-height:520px){#shop:has(#aide:not([hidden])) #guide{bottom:102px}}
