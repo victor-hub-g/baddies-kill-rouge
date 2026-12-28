@@ -195,21 +195,3 @@
 /* Vue 360° : on tourne le vêtement lui-même. Pas de réglette, elle se lisait comme une barre de progression. */
 .turn-bar{grid-template-columns:1fr;text-align:center}
 .turn-bar :is(input,output){display:none}
-
-/* Impression au dos ou devant, puis commande par message. */
-.versions{display:grid;gap:7px}
-.deux-choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.deux-choix button{min-height:43px;border:1px solid var(--line);font:700 14px Arial,sans-serif;letter-spacing:-.01em}
-.deux-choix button:hover{border-color:#171717}
-.deux-choix button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.portee-bk[hidden]{display:none}
-a.secondary{color:inherit}
-.deux-versions{display:block;font:12px/1.35 Arial,sans-serif;letter-spacing:0;text-transform:none;opacity:.72;margin-top:4px}
-.texte-commande{font:15px/1.45 Arial,sans-serif;margin:0}
-.coordonnees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.coordonnees label{display:grid;gap:5px;font:700 13px/1.2 Arial,sans-serif}
-.coordonnees input,#texte-brut{width:100%;min-height:46px;padding:9px 11px;border:1px solid #2225;border-radius:0;background:#fff;color:#141315;font:16px/1.3 Arial,sans-serif}
-#texte-brut{font-size:13px;line-height:1.45;resize:vertical}
-.lien-commande{font:14px Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px}
-#etat-commande:empty{display:none}
-#etat-commande{font:13px/1.4 Arial,sans-serif;text-transform:none;color:#141315}
