@@ -44,7 +44,7 @@ async function clichesBK(){
    <label id="autre-cliche" hidden>À toi d’avouer<input maxlength="24" autocomplete="off" spellcheck="false"></label>
    <div class="angles" role="group" aria-label="Format"><button data-format="portrait" aria-pressed="true">Publication</button><button data-format="story" aria-pressed="false">Story</button></div>
   </div>
-  <div class="end"><button class="primary" id="tirer">Tirer le cliché</button><p class="note">L’image reste sur ton appareil. Rien n’est envoyé.</p></div>`);
+  <div class="end"><button class="primary" id="tirer">Tirer le cliché</button><p class="note">L’image reste sur ton appareil. Rien n’est envoyé.</p>${lienInsta('Tu la publies ? Identifie @ose.art')}</div>`);
  const c=$('#cliche'),nom=$('#nom-cliche'),objet=$('#objet-cliche'),autre=$('#autre-cliche'),etat={format:'portrait'};let P;
  const majuscules=s=>s.toLocaleUpperCase('fr').replace(/[^\p{L}\p{N} .,'’!?&#@*+-]/gu,'');
  const peindre=()=>P&&c.isConnected&&dessinerCliche(c,P,{nom:majuscules(nom.value.trim()),objet:objet.value||majuscules(autre.querySelector('input').value.trim())||'………………',format:etat.format});

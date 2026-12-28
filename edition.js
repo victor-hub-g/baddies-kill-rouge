@@ -32,8 +32,9 @@ function ficheStudio(p,back,choix){
  const achat=enVente(p);
  let taille=choix?.s||null,seul=!!choix?.seul,side=p.pose;
  const complet=can?'En canette':'En cartouche';
+ const contenu=can?'Dans son emballage':'Avec un paquet de 3 stickers';
  const simple=can?'Débardeur seul':'T-shirt seul';
- show('Collection 01 &nbsp;/&nbsp; Genève',`
+ show('Genève',`
  <section class="fiche-studio">
   <div class="objet">
    <div class="stage"></div>
@@ -46,9 +47,10 @@ function ficheStudio(p,back,choix){
   <div class="commande">
    <div class="between"><h2 id="heading">${titre}</h2><span class="price">${tarif(p)}</span></div>
    <div class="formules" role="group" aria-label="Présentation de la commande">
-    <button data-format="edition"><strong>${complet}</strong><small>Dans son emballage</small></button>
+    <button data-format="edition"><strong>${complet}</strong><small>${contenu}</small></button>
     <button data-format="seul"><strong>${simple}</strong><small>Sans emballage</small></button>
    </div>
+   ${choixVersion(p)}
    <div ${achat?'':'hidden'}><div class="between"><h3>Taille</h3><span class="sub">${p.couleur}</span></div>
     <div class="sizes" role="group" aria-label="Choisir la taille">${p.tailles.map(s=>`<button aria-pressed="false">${s}</button>`).join('')}</div>
    </div>
@@ -56,6 +58,7 @@ function ficheStudio(p,back,choix){
   </div>
  </section>`,back);
  portesBK.studio(p);
+ lierVersions(panel,v=>ficheStudio(pieces.get(v),back,{s:taille,seul}));
  const stage=panel.querySelector('.stage'),addButton=$('#add');
  let figerVolume;
  function presentation(view){

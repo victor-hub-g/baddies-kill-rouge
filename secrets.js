@@ -1,8 +1,7 @@
 'use strict';
-/* Sept choses à trouver dans la boutique. Aucun repère ne les signale : seuls les règlements et les tags
-   donnent des indices. Le compte est gardé sur l'appareil, le plan l'affiche. */
+/* Sept choses à trouver dans la boutique. Aucun repère ne les signale. Le compte est gardé sur l'appareil, le plan l'affiche. */
 const secretsBK=(()=>{
- const LISTE={chat:'Cartouche, le chat',radio:'97.1, la radio',chapka:'La chapka qui mord',mur:'Le mur des clichés',chips:'L’aveu des chips',lingot:'Le lingot',montre:'La montre de 3 h 17'},cles=Object.keys(LISTE),cle='bk-secrets';
+ const LISTE={chat:'Cartouche, le chat',tasse:'Le rouge sur la tasse',chapka:'La chapka qui mord',radio:'97.1, la radio',mur:'Le mur des clichés',chips:'L’aveu des chips',patronne:'Les vraies cinq minutes'},cles=Object.keys(LISTE),cle='bk-secrets';
  const vus=new Set();try{for(const k of [].concat(JSON.parse(localStorage.getItem(cle)||'[]')))if(cles.includes(k))vus.add(k)}catch{}
  // Texte à placer devant un message, vide si la trouvaille est déjà connue.
  function noter(k){

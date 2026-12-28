@@ -24,7 +24,7 @@ let priseEnCours=null;
  document.addEventListener('click',()=>clearTimeout(minuterie),true);
 }
 const gestes={
- mur:{titre:'Sur le portant',action:'Retourner',court:'Voir l’emballage',aide:'Glisse pour tourner',fleche:'↔',lieu:'Collection 01'},
+ mur:{titre:'Sur le portant',action:'Retourner',court:'Voir l’emballage',aide:'Glisse pour tourner',fleche:'↔',lieu:'Au mur'},
  pack:{titre:'Le paquet',contenu:'Trois stickers à l’intérieur',action:'Soulève le rabat',court:'Ouvrir le paquet',aide:'Tire vers le haut',fleche:'↑',lieu:'Comptoir'},
  case:{titre:'La cartouche',action:'Tire le tiroir',court:'Ouvrir la cartouche',aide:'Glisse vers la droite',fleche:'→',lieu:'Comptoir'},
  chips:{titre:'Chips Baddies Kill',contenu:'125 g, paraît-il',action:'Croquer',court:'Lire la composition',aide:'Glisse pour tourner',fleche:'↔',lieu:'La dalle'},
@@ -34,8 +34,8 @@ function annulerPrise(){priseEnCours?.fin()}
 function emballage(code,point,id){
  if(priseEnCours||enSurveillance)return;
  const mur=code.startsWith('mur:');
- const fiche=mur?{type:'mur',id:code.slice(4)}:emballages.get(code),tirage=fiche?.type==='pack',sac=fiche?.type==='chips',p=tirage?stickersBK:sac?chipsBK:pieces.get(id||fiche?.id);
- if(!fiche||id&&id!==fiche.id&&p?.emballage!==code)return help('Emballage incompatible');
+ const fiche=mur?{type:'mur',id:code.slice(4)}:emballages.get(code),tirage=fiche?.type==='pack',sac=fiche?.type==='chips';let p=tirage?stickersBK:sac?chipsBK:pieces.get(id||fiche?.id);
+ if(!fiche||id&&id!==fiche.id&&p?.emballage!==code&&p?.variante!==fiche.id)return help('Emballage incompatible');
  if(!p||!live)return help('Pièce indisponible');
  const {type}=fiche,def=gestes[type];
  // Sans moteur, ou sans le fichier du sachet, la fiche à plat prend le relais.
@@ -56,10 +56,10 @@ function emballage(code,point,id){
   <div id="prise-infos">
    <div class="bord-bk"><span>BADDIES KILL</span><small>GENÈVE &nbsp; / &nbsp; CH</small></div>
    <div class="papier-bk">
-    <div class="trace-bk"><span>${def.lieu}</span><b id="edition">SÉRIE 01</b></div>
+    <div class="trace-bk"><span>${def.lieu}</span><b id="edition">GENÈVE</b></div>
     <h2 id="titre-prise">${def.titre}</h2>
     <div id="prise-choix" aria-live="polite">
-     <p>${def.contenu||p.nom}</p>
+     <p>${def.contenu||p.nom+(type==='case'?' et son paquet de 3 stickers':'')}</p>
      <button id="deballer" disabled class="primary">${def.court} ${icon('next')}</button>
     </div>
     <div class="code-bk" aria-hidden="true"></div>
@@ -151,11 +151,19 @@ function emballage(code,point,id){
   $('#titre-prise').textContent=p.nom;
   if(tirage){montrerStickers();return}
   choix.innerHTML=`<div class="ligne-prix"><span>${p.couleur}</span><strong class="price">${tarif(p)}</strong></div>
-  ${choixFormat(p.id,seul)}
+  ${versionsDe(p.id).length?'<div class="deux-choix">'+choixFormat(p.id,seul).replace(' avec 3 stickers','')+'<select class="format-achat" id="version-prise" aria-label="Côté imprimé">'+versionsDe(p.id).map(v=>'<option value="'+v.id+'" '+(v===p?'selected':'')+'>Imprimé '+v.version+'</option>').join('')+'</select></div>':choixFormat(p.id,seul)}
   <div class="sizes" role="group" aria-label="Taille">${p.tailles.map(t=>`<button aria-pressed="false">${t}</button>`).join('')}</div>
   <button id="ajout-prise" disabled class="primary">Choisir une taille</button>
-  <div class="detail-prise"><button id="retourner">Retourner</button><button id="rejouer">Replier</button></div>`;
-  const ajouter=$('#ajout-prise'),format=choix.querySelector('.format-achat');
+  <div class="detail-prise"><button id="retourner">Retourner</button>${type==='case'?'<button id="voir-stickers">Les stickers</button>':''}<button id="rejouer">Replier</button></div>`;
+  // Les photos portées montrent la version imprimée au dos.
+  const porte=boite.querySelector('.portee-bk');if(porte)porte.hidden=!!p.variante;
+  if($('#voir-stickers'))$('#voir-stickers').onclick=()=>{if(etat==='retour')return;suivant=()=>emballage('pack0');ranger()};
+  if($('#version-prise'))$('#version-prise').onchange=e=>{
+   // Demi-tour vers le côté imprimé de l'autre version. La taille et la formule choisies restent.
+   const s=taille;p=pieces.get(e.target.value);angle-=Math.PI;taille=null;refaire=true;montrer();
+   if(s)[...choix.querySelectorAll('.sizes button')].find(b=>b.textContent===s)?.click();$('#version-prise').focus({preventScroll:true})
+  };
+  const ajouter=$('#ajout-prise'),format=choix.querySelector('.format-achat:not(#version-prise)');
   if(format)format.onchange=()=>{seul=format.value==='seul';refaire=true};
   if(!enVente(p))ajouter.textContent=statuts[p.statut];
   for(const b of choix.querySelectorAll('.sizes button')){
@@ -336,7 +344,7 @@ function emballage(code,point,id){
     if(!lu&&!drag&&etat==='mur'&&Math.cos(angle)<-.8){dosVu+=dt;change=true;if(dosVu>1.3)lireComposition()}else if(dosVu>0)dosVu=0
    }
    change=change||refaire;refaire=false;
-   return {vol,geste,angle,tilt,zone,change,sansBoite,rangs,lecture,concept,secousse}
+   return {vol,geste,angle,tilt,zone,change,sansBoite,rangs,lecture,concept,secousse,...(type==='case'?{modele:p.modele,pose:p.pose}:{})}
   }
  };
  priseEnCours=animation;held.clear();shop.inert=true;shop.classList.add('en-main');

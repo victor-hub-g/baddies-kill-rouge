@@ -4,18 +4,18 @@
  const filtres=all('#categories button'),grille=$('#produits');
  const liens=new Map();
  for(const p of pieces.values()){
+  if(p.variante)continue;
   const b=document.createElement('button');
   b.dataset.piece=p.id;
   b.setAttribute('aria-haspopup','dialog');
   const nom=p.nom.toLowerCase().includes(p.couleur.toLowerCase())?p.nom:p.nom+' '+p.couleur.toLowerCase();
   const format=formatDe(p.id);
-  const scene=format?carteEdition(p,format):'<img alt="" loading="lazy" src="'+miniature(p)+'">';
+  // Chaque pièce est un paquet : couvercle, vêtement, étiquette. Le couvercle s'ouvre au survol.
+  const scene='<i class="creux"></i><i class="couvercle"></i><img class="habit" alt="" loading="lazy" src="'+(format?'media/catalogue/paquet-'+p.id+(window.editionBK&&p.id!=='deb-blanc'?'-'+window.editionBK:'')+'.webp':miniature(p))+'">';
   b.innerHTML=`<span class="studio">${scene}</span>
-    ${p.id==='deb-blanc'?'<img class="porte" loading="lazy" src="media/catalogue/porte.webp" alt="">':''}
     <span class="modele">
-     <strong>${nom}</strong><span>${tarif(p)}</span>
+     <strong>${nom}${p.impression?'<small class="deux-versions">'+p.impression+'</small>':''}</strong><span>${tarif(p)}</span>
     </span>`;
-  if(format)animerCarte(b,p);
   b.onclick=()=>article(p.id);
   liens.set(p,b);
   grille.append(b)
@@ -26,18 +26,19 @@
   const selection=[];
   for(const [p,b] of liens){
    b.hidden=cle!=='tout'&&cle!==(p.categorie||(p.modele||p.id).split('-')[0]);
-   b.classList.remove('derniere');
    if(!b.hidden)selection.push(b)
   }
   const n=selection.length;
   grille.dataset.total=n;
-  if(n%2)selection.at(-1).classList.add('derniere');
-  $('#titre-selection').textContent=cle==='tout'?'Collection 01':filtre.textContent;
+  $('#titre-selection').textContent=cle==='tout'?'Collection '+window.nomEditionBK:filtre.textContent;
   $('#resultats').textContent=n+(n===1?' pièce':' pièces');
   boutique.scrollTop=0
  }
  for(const f of filtres)f.onclick=()=>choisir(f);
+ // Trois pièces tiennent d'un regard : les filtres reviennent avec le reste de la collection.
+ $('#categories').hidden=pieces.size<5;
  choisir(filtres[0]);
+ if(window.editionBK)$('.mot-bk').innerHTML='Aperçu.<br>Pas encore en vente.';
  const marque=$('#marque');
  let origine=entree;
  marque.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();entrer(e)};
@@ -52,14 +53,15 @@
   return kiosque=ouvrirBoutique()
  }
  // Le premier regard appelle le premier téléchargement : survol, doigt posé, focus. Sinon, au repos.
- for(const type of ['pointerenter','touchstart','focus'])entree.addEventListener(type,()=>preparer(),{once:true,passive:true});
+ // Au téléphone le distributeur passe d'abord : le kiosque 3D attend qu'on lève le rideau.
+ for(const type of ['pointerenter','touchstart','focus'])entree.addEventListener(type,()=>{if(!distributeurBK.prioritaire())preparer()},{once:true,passive:true});
  function anticiper(){
   const reseau=navigator.connection;
   // Sur ordinateur seulement : au téléphone, aucun fichier 3D ne part avant que le doigt se pose sur la façade.
   if(location.hash==='#kiosque'||kiosque||!matchMedia('(hover:hover) and (pointer:fine)').matches||reseau?.saveData||reseau&&reseau.effectiveType&&reseau.effectiveType!=='4g')return;
   // Au repos on ne prend que les fichiers. La construction attend un vrai signe d'intérêt.
   const repos=window.requestIdleCallback||(f=>setTimeout(f,300));
-  repos(()=>Promise.all(['moteur','visite/donnees','visite/vetements','visite/emballages','visite/photos','visite/chat','visite/portraits','visite/chips','visite/ombres','visite/sonde'].map(f=>script(f).catch(()=>{}))).then(async()=>{
+  repos(()=>Promise.all(['moteur','visite/donnees','visite/vetements','visite/emballages','visite/photos','visite/chat','visite/portraits','visite/chips','visite/produits','visite/ombres','visite/mots','visite/facade','visite/sonde'].map(f=>script(f).catch(()=>{}))).then(async()=>{
    // Machine à l'aise et visiteur immobile devant la façade : la boutique se construit derrière le rideau.
    if((navigator.hardwareConcurrency||0)<8||(navigator.deviceMemory||8)<8||reduced.matches)return;
    let dernier=performance.now();const bouge=()=>{dernier=performance.now()};
@@ -75,7 +77,7 @@
  // Tant qu'aucune image du moteur n'a été montrée, l'aperçu tient l'ouverture : construite au repos derrière
  // le site, la boutique est prête mais son canevas est encore noir.
  function apercu(){
-  if(photo||dessinee)return;
+  if(photo||dessinee||window.editionBK)return;
   photo=document.createElement('picture');
   photo.id='apercu-kiosque';
   photo.setAttribute('aria-hidden','true');
@@ -104,8 +106,8 @@
   if(visite===!shop.hidden)return;
   if(visite)defilement=boutique.scrollTop;
   document.body.classList.toggle('catalogue',!visite);
-  document.title=visite?'Baddies Kill — Le kiosque · Genève':'Baddies Kill — Collection 01 · Genève';
-  $('meta[name=theme-color]').content=visite?'#100e0e':'#ffffff';
+  document.title=visite?'Baddies Kill — Le kiosque · Genève':'Baddies Kill · Genève';
+  $('meta[name=theme-color]').content='#0c0b0c';
   boutique.hidden=visite;shop.hidden=!visite;
   if(!visite)boutique.scrollTop=defilement
  }
@@ -149,7 +151,8 @@
  function entrer(e){
   origine=e?.currentTarget===marque?marque:entree;
   // Entrée maintenue ou double appui : une seule visite, un seul pas dans l'historique.
-  if(boutique.hidden||panel.open||location.hash==='#kiosque')return;
+  if(boutique.hidden||panel.open||location.hash==='#kiosque'||distributeurBK.ouvert)return;
+  if(distributeurBK.prioritaire()){distributeurBK.ouvrir();return}
   history.pushState({depuisCatalogue:true},'','#kiosque');
   afficher()
  }
@@ -164,6 +167,10 @@
  entree.onclick=entrer;
  addEventListener('hashchange',()=>afficher());
  if(location.hash==='#kiosque')afficher();else premier=false;
+ distributeurBK.demarrer();
+ // La façade du téléphone mène au distributeur, celle de l'ordinateur au rideau.
+ const nommer=()=>{const d=distributeurBK.prioritaire();entree.querySelector('.visite').lastChild.textContent=d?' Se servir':' Lever le rideau';entree.setAttribute('aria-label',d?'Se servir au distributeur Baddies Kill, Genève':'Lever le rideau et visiter la boutique Baddies Kill, Genève')};
+ nommer();addEventListener('resize',nommer);
  // Au doigt : glisser vers la gauche sur la page ouvre le kiosque, depuis le bouton Collection on revient.
  let glisse=null,ignorer=false;
  document.addEventListener('keydown',()=>clavier=true,true);

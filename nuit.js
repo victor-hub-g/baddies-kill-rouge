@@ -103,26 +103,31 @@ function selectThing(k,point){
  if(/^(pack|case|can|chips)\d+$/.test(k))return emballage(k,point);
  if(/^film[0-2]$/.test(k))return cinema(clips[Number(k.at(-1))].id);
  switch(k){
-  case 'souvenir1':billetOr();return secretsBK.annoncer('lingot','Le lingot est à toi.');
-  case 'souvenir2':minuitGeneve();return secretsBK.annoncer('montre','Elle retarde depuis toujours.');
-  case 'souvenir3':return sachetChips(point);
-  case 'retro':return anciensFilms();
-  case 'tele':return special();
-  case 'cart':return cart();
+  case 'automate':return distributeurBK.ouvrir();
+  case 'frigo':return help(['Change d’addiction, prends ta dose d’art.','Tout est frais. Rien n’est à vendre.','La Bad Dose ne donne pas d’ailes. Du caractère, oui.'][frais++%3]);
+  case 'rayon':return help(['100 % addictive. 0 % à vendre.','Le vrai sachet est dehors, sur la table.'][paquets++%2]);
+  case 'bonbons':return help(['Un bonbon pour la route. Offert par la maison.','Prends-en un deuxième, personne ne regarde. Sauf le chat.','Pas à vendre. Les t-shirts, si.'][douceurs++%3]);
+  case 'mot':return help(['C’est son écriture. Elle dit ça à chaque fois.','Cinq minutes à elle, c’est plus long.','Servez-vous. C’est écrit.'][lectures++%3]);
+  case 'tasse':return help(secretsBK.noter('tasse')+['Encore tiède. Le rouge, c’est le sien.','Elle l’a posée là et elle est sortie.','Pas de sucre. Jamais.'][gorgees++%3]);
+  case 'terrasse':return help('Sa table. Il reste un café et un sachet de chips.');
+  case 'sticker-or':clichesBK();return;
+  case 'cart':sonBK.jouer('carillon',{volume:.9,vitesse:1.5,mini:200});return cart();
   case 'items':return liste();
   case 'secret':return cinema('regard');
   case 'radio':return help(secretsBK.noter('radio')+(posteBK.basculer()?sonBK.muet?'97.1 FM, en silence. Rallume le son en haut pour l’entendre.':'97.1 FM. La radio de celles qui ne dorment pas.':'Radio éteinte. Le silence aussi est louche.'));
   case 'chat':return caresser();
   case 'mugshot':clichesBK();return secretsBK.annoncer('mur','On t’a dans le fichier, maintenant.');
-  case 'chapka':return help(secretsBK.noter('chapka')+['Article 2 : on ne touche pas la chapka.','Elle a mordu quelqu’un en 2024. Il l’avait cherché.','Pas à vendre. Elle est de la famille.'][morsures++%3]);
+  case 'chapka':return help(secretsBK.noter('chapka')+['On ne touche pas la chapka.','Elle a mordu quelqu’un en 2024. Il l’avait cherché.','Pas à vendre. Elle est de la famille.'][morsures++%3]);
   case 'door':return help('Baddies Kill · Les portes vitrées sont fermées.');
   case 'sticker':return emballage('pack0',point);
   case 'cam04':return cinema('surveillance');
   default:help('Pièce indisponible')
  }
 }
-// Le chat de la maison. Il a toujours raison (article 4 du règlement).
-const avisDuChat=['Cartouche te juge.','Cartouche te tolère.','Cartouche a déjà mangé. Deux fois.','Cartouche demande à voir la direction. C’est lui, la direction.','Il est 3 h 17. Cartouche dort.'];let caresses=0,morsures=0;
+// Le chat de la maison. Quand elle sort, c'est lui le patron.
+const avisDuChat=['Cartouche te juge.','Cartouche te tolère.','Cartouche a déjà mangé. Deux fois.','Cartouche demande à voir la direction. C’est lui, la direction.','Cartouche garde la caisse. Ne le sous-estime pas.'];let caresses=0,frais=0,paquets=0,douceurs=0,morsures=0,lectures=0,gorgees=0;
+// Elle repasse au bout de cinq vraies minutes (sources/visite/patronne.js).
+addEventListener('patronne-bk',e=>{if(e.detail==='pas'){sonBK.jouer('cintre',{volume:1.2,vitesse:.7,mini:0});help('Des pas, côté comptoir.');return}help(secretsBK.noter('patronne')+'Elle est passée prendre ses clés. Encore 5 minutes.')});
 function caresser(){sonBK.jouer('chat',{vitesse:.96+.08*Math.random(),mini:1600});visit?.reveiller?.();help(secretsBK.noter('chat')+avisDuChat[caresses++%avisDuChat.length])}
 function help(t){
  const g=$('#guide');clearTimeout(g.hide);g.textContent=t;g.hide=setTimeout(()=>g.textContent='',5100)
@@ -152,7 +157,7 @@ async function initRoom(){
   },{once:true})
  });
  async function preparer(){
-  await Promise.all([script('visite/donnees'),script('visite/vetements'),script('visite/emballages'),script('visite/photos').catch(()=>{}),script('visite/chat').catch(()=>{}),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK').catch(()=>{}),document.fonts.load('12px Code').catch(()=>{})]);
+  await Promise.all([script('visite/donnees'),script('visite/vetements'),script('visite/emballages'),script('visite/photos').catch(()=>{}),script('visite/chat').catch(()=>{}),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/produits').catch(()=>{}),script('visite/ombres').catch(()=>{}),script('visite/mots').catch(()=>{}),script('visite/facade').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK').catch(()=>{}),document.fonts.load('12px Code').catch(()=>{})]);
   if(perdu)return perte;
   return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),total()+" €"]})
  }
@@ -172,15 +177,8 @@ async function ouvrirBoutique(){
  performance.mark('scene');performance.mark('tissu');
  // Rien ne s'intercale entre cette première image et la marche.
  window.scenePrete=true;
- // Charger les trois plans après l'ouverture. Garder la vitre teintée si la rue est illisible.
+ // La rade se charge après l'ouverture. Si l'image manque, la nuit reste noire et la visite continue.
  if(visit.chargerVille&&!window.construireSonde){
-  // En fichier local, le navigateur exige une texture vidéo intégrée à la page.
-  if(location.protocol==='file:'){
-   const lireEcrans=()=>{
-    if(!reduced.matches&&!navigator.connection?.saveData)script('visite/tele').catch(()=>console.warn('BK TV en images fixes'))
-   };
-   lireEcrans();reduced.addEventListener('change',lireEcrans)
-  }
   const scene=visit;
   (window.villeBK?Promise.resolve():script('visite/ville'))
    .then(()=>scene===visit&&scene.chargerVille())
@@ -233,14 +231,12 @@ function stillRoom(){
  $('#spots').replaceChildren();
  performance.mark("guide");canvas.hidden=true;$('#stick').hidden=true;$('#regard').hidden=true;$('#near').hidden=true;
  const layer=document.createElement('div');layer.id='guided';domRoom.prepend(layer);
- const views=['cold','cafe','counter','billets','rack','door','home'];let current='counter',start;
+ const views=['home','counter','rack','door'];let current='counter',start;
  const controls={
-   cafe:[],billets:[],
-   cold:[['can1',pieces.get(rayons.canettes[1])?.nom||'Canettes',50,53]],
-   counter:[['pack0','Stickers',37,39],...rayons.cartouches.map((id,i)=>['case'+i,pieces.get(id)?.nom||'Indisponible',[41,60][i],57]),['cart','Panier',74,65]],
-   home:[['can1','Canettes',9,40],['pack0','Stickers',39,36],[rayons.portants[0],'Vêtements',91,44],['cart','Panier',64,46]],
-   rack:rayons.portants.map((id,i)=>[id,pieces.get(id)?.nom||'Indisponible',[23,50,77][i],58]),
-   door:[]
+   counter:[['pack0','Stickers',88,66],...rayons.cartouches.map((id,i)=>['case'+i,pieces.get(id)?.nom||'Indisponible',[78,44][i],[32,48][i]]),['cart','Panier',80,56]],
+   home:[[rayons.portants[1],pieces.get(rayons.portants[1])?.nom||'Vêtements',17,80],[rayons.portants[0],pieces.get(rayons.portants[0])?.nom||'Vêtements',83,80],['pack0','Comptoir',50,52]],
+   rack:rayons.portants.map((id,i)=>[id,pieces.get(id)?.nom||'Indisponible',[31,50,69][i],66]),
+   door:[['automate','Le distributeur',66,86]]
  };
  const track=document.createElement('div');track.id='panorama';
  layer.append(track);
@@ -250,13 +246,14 @@ function stillRoom(){
  nav.firstChild.onclick=()=>slide(-1);nav.lastChild.onclick=()=>slide(1);
  const center=()=>{layer.scrollLeft=(track.offsetWidth-layer.clientWidth)/2};
  function go(n){
+  if(!controls[n])return;
   current=n;highlight(n);$('#pack-pin').hidden=n!=='counter';track.style.backgroundImage=`url(media/visite/${n}.webp)`;
   track.innerHTML=controls[n].map(([id,t,x,y])=>`<button data-id="${id}" style="top:${y}%;left:${x}%">${t}</button>`).join('');
   track.querySelectorAll('button').forEach(b=>b.onclick=()=>{
    const r=b.getBoundingClientRect();
    selectThing(b.dataset.id,{x:r.x+r.width/2,y:r.y+r.height/2})
   });
-  nav.children[1].textContent=({cafe:'Café',billets:'Billets',counter:'Comptoir',home:'Boutique',cold:'Frigo',rack:'Présentoir',door:'Vitrine'})[n];
+  nav.children[1].textContent=({counter:'Comptoir',home:'Entrée',rack:'Vêtements',door:'Dehors'})[n];
   center()
  }
  function slide(d){go(views[(views.indexOf(current)+d+views.length)%views.length])}

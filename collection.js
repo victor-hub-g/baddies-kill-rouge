@@ -2,10 +2,17 @@
 // Catalogue local. Un article hors décor peut se limiter à deux photos, sans GLB.
 // Les noms de fichiers et identifiants sont stables, l'ordre de la liste est libre.
 const catalogue=[
- {id:'tee-noir',nom:'T-shirt noir',couleur:'Noir',prix:45,pose:'dos',modele:'tee-noir'},
- {id:'tee-blanc',nom:'T-shirt blanc',couleur:'Blanc',prix:45,pose:'dos',modele:'tee-blanc'},
- {id:'deb-blanc',nom:'Débardeur',couleur:'Blanc',prix:35,pose:'face',modele:'deb-blanc'}
+ // 28 décembre 2026 : le noir existe imprimé au dos ou imprimé devant, jamais les deux.
+ {id:'tee-noir',nom:'T-shirt noir',couleur:'Noir',prix:45,pose:'dos',modele:'tee-noir',version:'au dos',impression:'Au dos ou devant'},
+ {id:'tee-blanc',nom:'T-shirt blanc',couleur:'Blanc',prix:45,pose:'dos',modele:'tee-blanc',impression:'Dos et poitrine'},
+ {id:'deb-blanc',nom:'Débardeur',couleur:'Blanc',prix:35,pose:'face',modele:'deb-blanc',impression:'Poitrine'},
+ {id:'tee-noir-avant',nom:'T-shirt noir',couleur:'Noir',prix:45,pose:'face',modele:'tee-noir-avant',version:'devant',variante:'tee-noir'}
 ];
+// Aucun paiement sur le site : le panier devient un message, oSe répond et gère la vente.
+// whatsapp : numéro au format international, chiffres seulement (ex. '41790000000'). Vide, le bouton n'apparaît pas.
+const commandeBK=Object.freeze({email:'ose.art.contact@gmail.com',whatsapp:''});
+// En aperçu d'une édition à venir, rien ne s'achète.
+if(typeof window!=='undefined'&&window.editionBK)for(const p of catalogue)p.statut='bientot';
 const rayons={
  // Les vêtements du mur de droite se regardent sans prix.
  portants:['tee-noir','tee-blanc','deb-blanc'],
@@ -15,7 +22,7 @@ const rayons={
 };
 // Demande d'Abi du 22 décembre 2026 : les éditions dont le design n'est pas prêt restent
 // exposées sans être cliquables. Ajouter 'bleu' ou 'violet' ici le jour où elles sortent.
-const editionsDisponibles=['rouge'];
+const editionsDisponibles=[typeof window!=='undefined'&&window.editionBK||'rouge']; // en aperçu, on peut prendre le paquet en main, pas l'acheter
 if(typeof window!=='undefined')window.editionsDisponibles=editionsDisponibles;
 // Contenu des paquets. Ce n'est pas un article du panier : aucun prix n'a été communiqué.
 const stickersBK=Object.freeze({id:'stickers',nom:'3 stickers',couleur:'Violet, rouge, bleu',pose:'face',statut:'demo'});
@@ -25,7 +32,7 @@ const chipsBK=Object.freeze({id:'chips',nom:'Chips Baddies Kill',couleur:'Goût 
 const aveuChips='<strong>Haha, tu m’as trouvé.</strong><p>Je suis qu’un concept. J’existe pas vraiment. On a juste poussé le truc un peu loin.</p><small>Aucune chips n’a été maltraitée. Aucune n’a été produite non plus.</small>';
 const clips=[
  {id:'prise',title:'De main en main',time:'00:07',desc:'Au comptoir',piece:null},
- {id:'asphalte',title:'Baddies Kill',time:'00:09',desc:'Collection 01',piece:null},
+ {id:'asphalte',title:'Baddies Kill',time:'00:09',desc:'Genève, la nuit',piece:null},
  {id:'regard',title:'Sans détour',time:'00:07',desc:'Le débardeur',piece:'deb-blanc'},
  {id:'surveillance',title:'Surveillance',time:'00:13',desc:'Archives du kiosque',piece:null}
 ];
@@ -65,14 +72,19 @@ for(const p of pieces.values())if(p.emballage){
  const source=pieces.get(emballages.get(p.emballage)?.id);
  if(!source?.modele||p.modele!==source.modele||p.pose!==source.pose)throw Error('Modèle incompatible avec cet emballage')
 }
-const emballageDe=id=>pieces.get(id)?.emballage||
+// Les versions d'une même pièce partagent sa carte, sa place au mur et son emballage.
+const baseDe=id=>pieces.get(id)?.variante||id;
+const versionsDe=id=>{const b=baseDe(id),l=[...pieces.values()].filter(p=>baseDe(p.id)===b);return l.length>1?l:[]};
+const libelle=p=>p.nom+(p.version?' imprimé '+p.version:'');
+for(const p of pieces.values())if(p.variante&&(!pieces.has(p.variante)||pieces.get(p.variante).variante||!p.version))throw Error('Version sans pièce de base');
+const emballageDe=(ref,id=baseDe(ref))=>pieces.get(id)?.emballage||
  (rayons.cartouches.includes(id)?'case'+rayons.cartouches.indexOf(id):
  rayons.canettes[1]===id?'can1':rayons.canettes.includes(id)?'can'+rayons.canettes.indexOf(id):null);
 // Seul ce tableau conserve les positions du tag v5-pre-remaster, web/boutique.js.
 const legacyV2=Object.freeze(['veste-jean','tee-noir','tee-blanc','deb-blanc']);
 const cle='bk.rouge.v3';
-const formatDe=id=>id==='deb-blanc'?'Canette':id==='tee-noir'||id==='tee-blanc'?'Cartouche':null;
-const formule=(id,seul)=>seul||!formatDe(id)?'Vêtement seul':'En '+formatDe(id).toLowerCase();
+const formatDe=ref=>{const id=baseDe(ref);return id==='deb-blanc'?'Canette':id==='tee-noir'||id==='tee-blanc'?'Cartouche':null};
+const formule=(id,seul)=>seul||!formatDe(id)?'Vêtement seul':'En '+formatDe(id).toLowerCase()+(formatDe(id)==='Cartouche'?' avec 3 stickers':'');
 function restaurer(stock,produits){
  let alerte='',memoire=false,lectureSeule=false;
  const lignes=[],exclure=()=>alerte='Certaines lignes invalides ou indisponibles ont été retirées.';
