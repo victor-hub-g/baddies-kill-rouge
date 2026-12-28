@@ -115,6 +115,7 @@ function selectThing(k,point){
   case 'chat':return caresser();
   case 'mugshot':clichesBK();return secretsBK.annoncer('mur','On t’a dans le fichier, maintenant.');
   case 'chapka':return help(secretsBK.noter('chapka')+['Article 2 : on ne touche pas la chapka.','Elle a mordu quelqu’un en 2024. Il l’avait cherché.','Pas à vendre. Elle est de la famille.'][morsures++%3]);
+  case 'bonbons':return help(['Un bonbon pour la route. Offert par la maison.','Prends-en un deuxième, personne ne regarde. Sauf le chat.','Pas à vendre. Les t-shirts, si.'][douceurs++%3]);
   case 'door':return help('Baddies Kill · Les portes vitrées sont fermées.');
   case 'sticker':return emballage('pack0',point);
   case 'cam04':return cinema('surveillance');
@@ -122,7 +123,7 @@ function selectThing(k,point){
  }
 }
 // Le chat de la maison. Il a toujours raison (article 4 du règlement).
-const avisDuChat=['Cartouche te juge.','Cartouche te tolère.','Cartouche a déjà mangé. Deux fois.','Cartouche demande à voir la direction. C’est lui, la direction.','Il est 3 h 17. Cartouche dort.'];let caresses=0,morsures=0;
+const avisDuChat=['Cartouche te juge.','Cartouche te tolère.','Cartouche a déjà mangé. Deux fois.','Cartouche demande à voir la direction. C’est lui, la direction.','Il est 3 h 17. Cartouche dort.'];let caresses=0,morsures=0,douceurs=0;
 function caresser(){sonBK.jouer('chat',{vitesse:.96+.08*Math.random(),mini:1600});visit?.reveiller?.();help(secretsBK.noter('chat')+avisDuChat[caresses++%avisDuChat.length])}
 function help(t){
  const g=$('#guide');clearTimeout(g.hide);g.textContent=t;g.hide=setTimeout(()=>g.textContent='',5100)
@@ -152,7 +153,7 @@ async function initRoom(){
   },{once:true})
  });
  async function preparer(){
-  await Promise.all([script('visite/donnees'),script('visite/vetements'),script('visite/emballages'),script('visite/photos').catch(()=>{}),script('visite/chat').catch(()=>{}),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK').catch(()=>{}),document.fonts.load('12px Code').catch(()=>{})]);
+  await Promise.all([script('visite/donnees'),script('visite/vetements'),script('visite/emballages'),script('visite/photos').catch(()=>{}),script('visite/chat').catch(()=>{}),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/produits').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK').catch(()=>{}),document.fonts.load('12px Code').catch(()=>{})]);
   if(perdu)return perte;
   return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),total()+" €"]})
  }

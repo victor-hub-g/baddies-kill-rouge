@@ -42,6 +42,7 @@ function ouvrirPlan(){
  '<p>Choisis un rayon pour changer de point de vue. La marche libre nécessite WebGL 2.</p>'}
  </div>
  ${pose?secretsBK.tableau():''}
+ ${lienInsta('Suivre @ose.art sur Instagram')}
  <button id="retour-visite" class="primary">Reprendre la visite ${icon('next')}</button>`);
  for(const b of all('[data-aller]'))b.onclick=()=>{
   const cible=b.dataset.aller;
