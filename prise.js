@@ -59,7 +59,7 @@ function emballage(code,point,id){
     <div class="trace-bk"><span>${def.lieu}</span><b id="edition">GENÈVE</b></div>
     <h2 id="titre-prise">${def.titre}</h2>
     <div id="prise-choix" aria-live="polite">
-     <p>${def.contenu||p.nom+(type==='case'?' et son paquet de 3 stickers':'')}</p>
+     <p>${def.contenu||p.nom+(type==='case'?', 3 stickers et une carte à gratter':'')}</p>
      <button id="deballer" disabled class="primary">${def.court} ${icon('next')}</button>
     </div>
     <div class="code-bk" aria-hidden="true"></div>
@@ -154,10 +154,11 @@ function emballage(code,point,id){
   ${versionsDe(p.id).length?'<div class="deux-choix">'+choixFormat(p.id,seul).replace(' avec 3 stickers','')+'<select class="format-achat" id="version-prise" aria-label="Côté imprimé">'+versionsDe(p.id).map(v=>'<option value="'+v.id+'" '+(v===p?'selected':'')+'>Imprimé '+v.version+'</option>').join('')+'</select></div>':choixFormat(p.id,seul)}
   <div class="sizes" role="group" aria-label="Taille">${p.tailles.map(t=>`<button aria-pressed="false">${t}</button>`).join('')}</div>
   <button id="ajout-prise" disabled class="primary">Choisir une taille</button>
-  <div class="detail-prise"><button id="retourner">Retourner</button>${type==='case'?'<button id="voir-stickers">Les stickers</button>':''}<button id="rejouer">Replier</button></div>`;
+  <div class="detail-prise"><button id="retourner">Retourner</button>${type==='case'?'<button id="voir-stickers">Stickers</button><button id="voir-carte">Carte</button>':''}<button id="rejouer">Replier</button></div>`;
   // Les photos portées montrent la version imprimée au dos.
   const porte=boite.querySelector('.portee-bk');if(porte)porte.hidden=!!p.variante;
   if($('#voir-stickers'))$('#voir-stickers').onclick=()=>{if(etat==='retour')return;suivant=()=>emballage('pack0');ranger()};
+  if($('#voir-carte'))$('#voir-carte').onclick=()=>{if(etat==='retour')return;suivant=()=>carteAGratter();ranger()};
   if($('#version-prise'))$('#version-prise').onchange=e=>{
    // Demi-tour vers le côté imprimé de l'autre version. La taille et la formule choisies restent.
    const s=taille;p=pieces.get(e.target.value);angle-=Math.PI;taille=null;refaire=true;montrer();

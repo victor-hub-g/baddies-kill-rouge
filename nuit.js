@@ -115,6 +115,7 @@ function selectThing(k,point){
   case 'chat':return caresser();
   case 'mugshot':clichesBK();return secretsBK.annoncer('mur','On t’a dans le fichier, maintenant.');
   case 'chapka':return help(secretsBK.noter('chapka')+['Article 2 : on ne touche pas la chapka.','Elle a mordu quelqu’un en 2024. Il l’avait cherché.','Pas à vendre. Elle est de la famille.'][morsures++%3]);
+  case 'gratter':return carteAGratter(point);
   case 'bonbons':return help(['Un bonbon pour la route. Offert par la maison.','Prends-en un deuxième, personne ne regarde. Sauf le chat.','Pas à vendre. Les t-shirts, si.'][douceurs++%3]);
   case 'door':return help('Baddies Kill · Les portes vitrées sont fermées.');
   case 'sticker':return emballage('pack0',point);
@@ -153,7 +154,7 @@ async function initRoom(){
   },{once:true})
  });
  async function preparer(){
-  await Promise.all([script('visite/donnees'),script('visite/vetements'),script('visite/emballages'),script('visite/photos').catch(()=>{}),script('visite/chat').catch(()=>{}),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/produits').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK').catch(()=>{}),document.fonts.load('12px Code').catch(()=>{})]);
+  await Promise.all([script('visite/donnees'),script('visite/vetements'),script('visite/emballages'),script('visite/photos').catch(()=>{}),script('visite/chat').catch(()=>{}),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/produits').catch(()=>{}),script('visite/carte').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK').catch(()=>{}),document.fonts.load('12px Code').catch(()=>{})]);
   if(perdu)return perte;
   return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),total()+" €"]})
  }
@@ -236,7 +237,7 @@ function stillRoom(){
  const layer=document.createElement('div');layer.id='guided';domRoom.prepend(layer);
  const views=['cold','cafe','counter','billets','rack','door','home'];let current='counter',start;
  const controls={
-   cafe:[],billets:[],
+   cafe:[],billets:[['gratter','Carte à gratter',50,34]],
    cold:[['can1',pieces.get(rayons.canettes[1])?.nom||'Canettes',50,53]],
    counter:[['pack0','Stickers',37,39],...rayons.cartouches.map((id,i)=>['case'+i,pieces.get(id)?.nom||'Indisponible',[41,60][i],57]),['cart','Panier',74,65]],
    home:[['can1','Canettes',9,40],['pack0','Stickers',39,36],[rayons.portants[0],'Vêtements',91,44],['cart','Panier',64,46]],
@@ -257,7 +258,7 @@ function stillRoom(){
    const r=b.getBoundingClientRect();
    selectThing(b.dataset.id,{x:r.x+r.width/2,y:r.y+r.height/2})
   });
-  nav.children[1].textContent=({cafe:'Café',billets:'Billets',counter:'Comptoir',home:'Boutique',cold:'Frigo',rack:'Présentoir',door:'Vitrine'})[n];
+  nav.children[1].textContent=({cafe:'Café',billets:'À gratter',counter:'Comptoir',home:'Boutique',cold:'Frigo',rack:'Présentoir',door:'Vitrine'})[n];
   center()
  }
  function slide(d){go(views[(views.indexOf(current)+d+views.length)%views.length])}

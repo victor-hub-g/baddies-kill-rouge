@@ -32,7 +32,7 @@ function ficheStudio(p,back,choix){
  const achat=enVente(p);
  let taille=choix?.s||null,seul=!!choix?.seul,side=p.pose;
  const complet=can?'En canette':'En cartouche';
- const contenu=can?'Dans son emballage':'Avec un paquet de 3 stickers';
+ const contenu=can?'Dans son emballage':'Avec 3 stickers et une carte à gratter';
  const simple=can?'Débardeur seul':'T-shirt seul';
  show('Genève',`
  <section class="fiche-studio">

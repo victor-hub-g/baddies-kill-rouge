@@ -60,7 +60,7 @@
   if(location.hash==='#kiosque'||kiosque||!matchMedia('(hover:hover) and (pointer:fine)').matches||reseau?.saveData||reseau&&reseau.effectiveType&&reseau.effectiveType!=='4g')return;
   // Au repos on ne prend que les fichiers. La construction attend un vrai signe d'intérêt.
   const repos=window.requestIdleCallback||(f=>setTimeout(f,300));
-  repos(()=>Promise.all(['moteur','visite/donnees','visite/vetements','visite/emballages','visite/photos','visite/chat','visite/portraits','visite/chips','visite/produits','visite/ombres','visite/sonde'].map(f=>script(f).catch(()=>{}))).then(async()=>{
+  repos(()=>Promise.all(['moteur','visite/donnees','visite/vetements','visite/emballages','visite/photos','visite/chat','visite/portraits','visite/chips','visite/produits','visite/carte','visite/ombres','visite/sonde'].map(f=>script(f).catch(()=>{}))).then(async()=>{
    // Machine à l'aise et visiteur immobile devant la façade : la boutique se construit derrière le rideau.
    if((navigator.hardwareConcurrency||0)<8||(navigator.deviceMemory||8)<8||reduced.matches)return;
    let dernier=performance.now();const bouge=()=>{dernier=performance.now()};
