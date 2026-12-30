@@ -67,3 +67,17 @@
 #shop:has(#aide:not([hidden])) #guide{bottom:calc(155px + env(safe-area-inset-bottom))}
 @media(max-width:745px),(pointer:coarse){#shop:has(#aide:not([hidden])) #guide{bottom:calc(200px + env(safe-area-inset-bottom))}}
 @media(max-height:520px){#shop:has(#aide:not([hidden])) #guide{bottom:102px}}
+
+/* Sans 3D : la sortie vers le vrai navigateur, au-dessus de la vue en images. */
+#sortie3d{position:absolute;z-index:3;top:calc(84px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);box-sizing:border-box;width:min(520px,calc(100vw - 24px));padding:14px 16px 10px;background:#0d0b0cf5;color:#fff4e8;border:1px solid #fff5;border-radius:8px;box-shadow:0 10px 32px #000a}
+#sortie3d strong{display:block;text-wrap:balance;margin-right:44px;font:700 21px/1.15 BK,Arial,sans-serif;text-transform:uppercase}
+#sortie3d p{margin:6px 0 11px;font-size:14px;line-height:1.4}
+#sortie3d div{display:flex;flex-wrap:wrap;gap:8px}
+#sortie3d :is(a,button,input){box-sizing:border-box;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #fff8;border-radius:5px;background:none;color:#fff;font:700 16px BK,Arial,sans-serif;text-transform:uppercase;text-decoration:none}
+#sortie3d input{flex:1 1 100%;text-transform:none;font-family:Arial,sans-serif;font-size:14px;user-select:text}
+#sortie3d .principal{background:#d30b21;border-color:#d30b21;flex:1 1 auto}
+#sortie3d .fermer-3d{position:absolute;top:2px;right:2px;width:44px;padding:0;border:0}
+#sortie3d svg{width:18px;height:18px}
+#sortie3d small{display:block;margin-top:8px;font-size:11px;color:#fff9}
+#room:has(#sortie3d) #pack-pin{visibility:hidden}
+@media(max-height:520px){#sortie3d{top:58px;padding:9px 12px 6px}#sortie3d p{margin:3px 40px 7px 0;font-size:12px}#sortie3d small{margin-top:4px}}

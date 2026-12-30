@@ -134,8 +134,9 @@ addEventListener('blur',()=>held.clear());
 
 const moves=['z','q','s','d','w','a','arrowleft','arrowright','arrowdown','arrowup'];
 async function initRoom(){
- const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
- if(!gl)return stillRoom();
+ // Second essai sans préférence : certains navigateurs intégrés refusent la première demande.
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})||canvas.getContext('webgl2');
+ if(!gl)return stillRoom('3D refusée');
  // Le décodage et la compilation peuvent rester en attente après une perte du contexte.
  let perdu=false;
  const perte=new Promise(resolve=>{
@@ -145,18 +146,17 @@ async function initRoom(){
    panel.querySelector('video')?.pause();
    if($('#watch04'))$('#watch04').hidden=true;
    if($('#guided'))return;
-   const secours=stillRoom();
+   const secours=stillRoom(live?'3D coupée pendant la visite':'3D coupée au chargement');
    $('#aide').hidden=true;
    if(panel.open&&$('#carte'))closePanel();
    const ancienne=visit;
    if(live){visit=secours;visit.start('counter');setTimeout(()=>ancienne?.liberer?.(),0)}else resolve(secours);
-   help('Visite guidée activée. Rechargez la page pour réessayer la 3D.')
   },{once:true})
  });
  async function preparer(){
   await Promise.all([script('visite/donnees'),script('visite/vetements'),script('visite/emballages'),script('visite/photos').catch(()=>{}),script('visite/chat').catch(()=>{}),script('visite/portraits').catch(()=>{}),script('visite/chips').catch(()=>{}),script('visite/produits').catch(()=>{}),script('visite/carte').catch(()=>{}),script('visite/ombres').catch(()=>{}),window.construireSonde?script('visite/ville'):null,script('visite/sonde').catch(()=>{}),script('moteur'),document.fonts.load('700 36px BK').catch(()=>{}),document.fonts.load('12px Code').catch(()=>{})]);
   if(perdu)return perte;
-  return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),total()+" €"]})
+  return window.creerBoutique({canvas,plateau:creerPlateau(),stick:$('#stick'),spots:$('#spots'),items:pieces,rayons,selectThing,highlight,help,reduced,held,perdu:()=>perdu,basketState:()=>[panier.reduce((a,l)=>a+l.n,0),montant(total())]})
  }
  return Promise.race([preparer(),perte])
 }
@@ -169,7 +169,7 @@ async function ouvrirBoutique(){
   screens()
  }catch(err){
   console.warn('Visite guidée',err.message);
-  domRoom.hidden=false;live=true;visit=stillRoom();visit.start('counter')
+  domRoom.hidden=false;live=true;visit=stillRoom('erreur : '+String(err?.message||err).slice(0,60));visit.start('counter')
  }
  performance.mark('scene');performance.mark('tissu');
  // Rien ne s'intercale entre cette première image et la marche.
@@ -188,7 +188,7 @@ async function ouvrirBoutique(){
    .then(()=>scene===visit&&scene.chargerVille())
    .catch(()=>{performance.mark('rue-indisponible');console.warn('Vitrine sans décor extérieur')})
    // Articles détaillés d'abord : le premier clic doit répondre tout de suite.
-   .then(()=>{if(scene===visit&&!navigator.connection?.saveData)return scene.prechauffer?.()})
+   .then(()=>{if(scene===visit&&!navigator.connection?.saveData&&!window.modeLeger)return scene.prechauffer?.()})
    .catch(()=>console.warn('Articles chargés à la demande'))
 
  }
@@ -229,8 +229,39 @@ function guetter(){
  },110)
 }
 for(const type of ['pointermove','pointerdown'])addEventListener(type,()=>{if(guet){clearInterval(guet);guet=0;toucheE.hidden=true}},{passive:true});
+/* Sans 3D, on le dit et on propose la sortie. Les clients arrivent par Instagram, dont le navigateur intégré
+   peut refuser ou couper la 3D : le site s'ouvre alors en images fixes, sans marche ni animation. */
+const navigateurIntegre=/Instagram|FBAN|FBAV|FB_IAB|Messenger|musical_ly|BytedanceWebview|TikTok|Snapchat|Line\//i.test(navigator.userAgent);
+const cleLeger='bk.rouge.leger';
+// Après un essai demandé par le visiteur, la 3D repart avec une image moins fine et sans préchargement.
+try{window.modeLeger=sessionStorage.getItem(cleLeger)==='1'}catch{window.modeLeger=false}
+function adresseNavigateur(){
+ const u=location.host+location.pathname;
+ return /Android/i.test(navigator.userAgent)?'intent://'+u+'#Intent;scheme='+location.protocol.slice(0,-1)+';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end':'x-safari-'+location.protocol+'//'+u+'#kiosque'
+}
+function sortie3d(cause){
+ $('#sortie3d')?.remove();
+ const c=document.createElement('section');c.id='sortie3d';c.setAttribute('aria-label','La visite en 3D');
+ c.innerHTML=`<button class="fermer-3d" aria-label="Rester en images">${icon('close')}</button>
+ <strong>${navigateurIntegre?'La vraie boutique est en 3D':'La 3D ne tourne pas'}</strong>
+ <p>${navigateurIntegre?'Elle ne s’ouvre pas dans cette appli. Ouvre-la dans ton navigateur. Si rien ne bouge : menu en haut de l’écran, puis « Ouvrir dans le navigateur ».':'Tu vois la visite en images. Tu peux relancer la 3D.'}</p>
+ <div>${navigateurIntegre?'<a class="principal" id="ouvrir-dehors">Ouvrir dans le navigateur</a><button id="copier-lien">Copier le lien</button>':''}<button id="relancer-3d" ${navigateurIntegre?'':'class="principal"'}>Relancer la 3D</button></div><small></small>`;
+ c.querySelector('small').textContent=cause;
+ domRoom.append(c);
+ if(navigateurIntegre){
+  $('#ouvrir-dehors').href=adresseNavigateur();
+  $('#copier-lien').onclick=async()=>{
+   const lien=location.origin+location.pathname,b=$('#copier-lien');
+   try{await navigator.clipboard.writeText(lien);b.textContent='Lien copié'}
+   catch{const i=document.createElement('input');i.readOnly=true;i.value=lien;i.setAttribute('aria-label','Adresse de la boutique');b.replaceWith(i);i.focus();i.select()}
+  }
+ }
+ c.querySelector('.fermer-3d').onclick=()=>c.remove();
+ $('#relancer-3d').onclick=()=>{try{sessionStorage.setItem(cleLeger,'1')}catch{}location.hash='#kiosque';location.reload()}
+}
 // Visite guidée sur les navigateurs où aucun contexte WebGL 2 n'est disponible.
-function stillRoom(){
+function stillRoom(cause='3D absente'){
+ sortie3d(cause);
  $('#pack-pin').style.removeProperty('top');
  $('#spots').replaceChildren();
  performance.mark("guide");canvas.hidden=true;$('#stick').hidden=true;$('#regard').hidden=true;$('#near').hidden=true;

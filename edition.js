@@ -139,7 +139,7 @@ function ficheStudio(p,back,choix){
  function choisirTaille(s){
   taille=s;
   for(const t of panel.querySelectorAll('.sizes button'))t.setAttribute('aria-pressed',String(t.textContent===s));
-  addButton.disabled=!taille;addButton.innerHTML=icon('bag')+' Ajouter au panier · '+p.prix+' €'
+  addButton.disabled=!taille;addButton.innerHTML=icon('bag')+' Ajouter au panier · '+montant(p.prix)
  }
  for(const b of panel.querySelectorAll('.sizes button'))b.onclick=()=>choisirTaille(b.textContent);
  addButton.onclick=()=>{if(taille)cart(add(p.id,taille,1,seul)?'':limite)};

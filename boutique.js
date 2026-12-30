@@ -83,7 +83,7 @@ function liste(){
 window.tissus={};const promises=Object.create(null);
 function script(name){
  if(!promises[name])promises[name]=new Promise((resolve,reject)=>{
-  const s=document.createElement('script');s.src='media/'+name+'.js'+(location.protocol==='https:'?'?bk=18':'');
+  const s=document.createElement('script');s.src='media/'+name+'.js'+(location.protocol==='https:'?'?bk=20':'');
   s.onload=()=>{resolve();window.dispatchEvent(new Event('etape-bk'))};s.onerror=()=>{delete promises[name];reject(Error('Ressource indisponible'))};document.head.append(s)
  });
  return promises[name]
@@ -126,7 +126,7 @@ function article(id,back,vente=true,choix){
  all('.angles [data-side]').forEach(b=>b.onclick=()=>angle(b.dataset.side));lierVersions(panel,v=>article(v,back,vente,{...choix,s:taille}));
  all('.sizes button').forEach(b=>b.onclick=()=>{
   taille=b.textContent;all('.sizes button').forEach(t=>t.setAttribute('aria-pressed',String(b===t)));
-  $('#add').disabled=false;$('#add').innerHTML=`${icon('bag')} Ajouter au panier · ${p.prix} €`
+  $('#add').disabled=false;$('#add').innerHTML=`${icon('bag')} Ajouter au panier · ${montant(p.prix)}`
  });
  $('#add').onclick=()=>{if(taille)cart(add(id,taille,1,panel.querySelector('.format-achat')?.value==='seul')?'':limite)}
 }
@@ -144,14 +144,14 @@ function cart(message=''){
  const list=panier.map(({id,s,n,seul})=>{
   const p=pieces.get(id);
   return `<div class="line"><button class="inspect" aria-label="Voir ${p.nom}"><img src="${miniature(p)}" alt=""></button>
-  <div><div class="between"><h3>${p.nom}${p.version?`<small class="detail-format">Imprimé ${p.version}</small>`:''}</h3><span class="price">${n*p.prix} €</span></div>
+  <div><div class="between"><h3>${p.nom}${p.version?`<small class="detail-format">Imprimé ${p.version}</small>`:''}</h3><span class="price">${montant(n*p.prix)}</span></div>
   ${choixFormat(id,seul)}
   <div class="row"><select class="taille-achat" aria-label="Taille ${p.nom}">${p.tailles.map(t=>`<option ${t===s?'selected':''}>${t}</option>`).join('')}</select>
   <div class="step"><button aria-label="Diminuer" ${n===1?'disabled':''}>−</button>${n}<button aria-label="Augmenter" ${n===99?'disabled':''}>+</button></div>
   <button class="remove">Retirer</button></div></div></div>`
  }).join('');
  show('Baddies Kill',`<h2 id="heading">Panier</h2><p id="basket-info" role="status" hidden></p>${list?`<div>${list}</div>
- <div class="end"><div class="between"><span class="grand">Total indicatif</span><strong class="grand">${total()} €</strong></div>
+ <div class="end"><div class="between"><span class="grand">Total indicatif</span><strong class="grand">${montant(total())}</strong></div>
  <button class="primary buy" id="checkout">Commander ${icon('next')}</button>
  <button class="secondary return">${retourLibelle()}</button>${avis}</div>`:`<div class="empty">${icon('bag')}<h3>Ton panier est vide</h3></div><div class="end"><button class="primary return">${retourLibelle()}</button></div>`}`);
  const info=$('#basket-info');info.textContent=[typeof message==='string'?message:'',stockage.message].filter(Boolean).join(' ');info.hidden=!info.textContent;
@@ -182,8 +182,8 @@ function cart(message=''){
 // Le site n'envoie rien, n'enregistre ni le prénom ni la ville, et n'encaisse rien.
 function messageCommande({prenom='',ville=''}={}){
  const propre=v=>v.replace(/\s+/g,' ').trim().slice(0,80);
- const lignes=panier.map(l=>{const p=pieces.get(l.id);return '- '+l.n+' × '+libelle(p)+', taille '+l.s+', '+formule(l.id,l.seul).toLowerCase()+' ('+p.prix*l.n+' €)'});
- return ['Bonjour oSe,','','Je voudrais commander :',...lignes,'','Total indicatif : '+total()+' €',...(propre(prenom)?['Prénom : '+propre(prenom)]:[]),...(propre(ville)?['Ville et pays : '+propre(ville)]:[]),'','Peux-tu me confirmer le prix, le paiement et la livraison ?','Merci !'].join('\n')
+ const lignes=panier.map(l=>{const p=pieces.get(l.id);return '- '+l.n+' × '+libelle(p)+', taille '+l.s+', '+formule(l.id,l.seul).toLowerCase()+' ('+montant(p.prix*l.n)+')'});
+ return ['Bonjour oSe,','','Je voudrais commander :',...lignes,'','Total indicatif : '+montant(total()),...(propre(prenom)?['Prénom : '+propre(prenom)]:[]),...(propre(ville)?['Ville et pays : '+propre(ville)]:[]),'','Peux-tu me confirmer le prix, le paiement et la livraison ?','Merci !'].join('\n')
 }
 function adressesCommande(texte){
  const e=encodeURIComponent,sujet=e('Commande Baddies Kill');
@@ -194,14 +194,14 @@ function adressesCommande(texte){
 function checkout(){
  if(!panier.length)return cart();
  const ticket=`<div class="receipt"><h3>Baddies Kill · Genève</h3>
- ${panier.map(l=>`<div class="between"><span>${l.n} × ${libelle(pieces.get(l.id))} · ${l.s}<small class="detail-format">${formule(l.id,l.seul)}</small></span><b>${pieces.get(l.id).prix*l.n} €</b></div>`).join('')}
- <div class="between grand"><span>Total indicatif</span><span>${total()} €</span></div></div>`;
+ ${panier.map(l=>`<div class="between"><span>${l.n} × ${libelle(pieces.get(l.id))} · ${l.s}<small class="detail-format">${formule(l.id,l.seul)}</small></span><b>${montant(pieces.get(l.id).prix*l.n)}</b></div>`).join('')}
+ <div class="between grand"><span>Total indicatif</span><span>${montant(total())}</span></div></div>`;
  // Au téléphone, le lien d'adresse ouvre l'application de messagerie. Sur ordinateur, Gmail s'ouvre dans un onglet.
  const doigt=matchMedia('(pointer:coarse)').matches,wa=!!adressesCommande('').whatsapp;
  const bouton=(id,texte,cls,onglet)=>`<a class="${cls}" id="${id}" href="#" ${onglet?'target="_blank" rel="noopener noreferrer"':''}>${texte}</a>`;
  const mail=c=>bouton('par-mail',doigt?'Envoyer par e-mail':'Autre messagerie',c),gmail=c=>bouton('par-gmail',doigt?'Gmail sur le web':'Envoyer par Gmail',c,true),whats=wa?bouton('par-whatsapp','Envoyer par WhatsApp','primary buy',true):'';
  show('Commande',`<h2 id="heading">Ta commande</h2>${ticket}
- <p class="texte-commande">Pas de paiement ici. Ta commande part dans un message à oSe, qui te répond pour le prix, le paiement et la livraison.</p>
+ <p class="texte-commande" id="livraison">${texteLivraison(total())}</p><p class="texte-commande">Pas de paiement ici. Ta commande part dans un message à oSe, qui te répond pour le prix, le paiement et la livraison.</p>
  <div class="coordonnees"><label>Prénom <input id="prenom" maxlength="80" autocomplete="given-name" placeholder="Facultatif"></label><label>Ville et pays <input id="ville" maxlength="80" autocomplete="off" placeholder="Facultatif"></label></div>
  <div class="end">${whats}${doigt?mail(wa?'secondary':'primary buy')+gmail('secondary'):gmail(wa?'secondary':'primary buy')+mail('secondary')}
  <button class="secondary" id="copier">Copier le message</button><p class="note" id="etat-commande" role="status"></p><button class="lien-commande modify">Modifier le panier</button></div>`,cart);

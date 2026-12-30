@@ -3,14 +3,20 @@
 // Les noms de fichiers et identifiants sont stables, l'ordre de la liste est libre.
 const catalogue=[
  // 28 décembre 2026 : le noir existe imprimé au dos ou imprimé devant, jamais les deux.
- {id:'tee-noir',nom:'T-shirt noir',couleur:'Noir',prix:45,pose:'dos',modele:'tee-noir',version:'au dos',impression:'Au dos ou devant'},
- {id:'tee-blanc',nom:'T-shirt blanc',couleur:'Blanc',prix:45,pose:'dos',modele:'tee-blanc',impression:'Dos et poitrine'},
- {id:'deb-blanc',nom:'Débardeur',couleur:'Blanc',prix:35,pose:'face',modele:'deb-blanc',impression:'Poitrine'},
- {id:'tee-noir-avant',nom:'T-shirt noir',couleur:'Noir',prix:45,pose:'face',modele:'tee-noir-avant',version:'devant',variante:'tee-noir'}
+ {id:'tee-noir',nom:'T-shirt noir',couleur:'Noir',prix:35,pose:'dos',modele:'tee-noir',version:'au dos',impression:'Au dos ou devant'},
+ {id:'tee-blanc',nom:'T-shirt blanc',couleur:'Blanc',prix:39,pose:'dos',modele:'tee-blanc',impression:'Dos et poitrine'},
+ {id:'deb-blanc',nom:'Débardeur',couleur:'Blanc',prix:30,pose:'face',modele:'deb-blanc',impression:'Poitrine'},
+ {id:'tee-noir-avant',nom:'T-shirt noir',couleur:'Noir',prix:35,pose:'face',modele:'tee-noir-avant',version:'devant',variante:'tee-noir'}
 ];
 // Aucun paiement sur le site : le panier devient un message, oSe répond et gère la vente.
 // whatsapp : numéro au format international, chiffres seulement (ex. '41790000000'). Vide, le bouton n'apparaît pas.
 const commandeBK=Object.freeze({email:'ose.art.contact@gmail.com',whatsapp:''});
+// Abi, 30 décembre 2026 : prix en francs suisses. Une seule ligne à changer pour une autre monnaie.
+const monnaie='CHF',montant=n=>(Number.isInteger(n)?String(n):n.toFixed(2).replace('.',','))+' '+monnaie;
+if(typeof window!=='undefined')window.montantBK=montant;
+// Livraison offerte à partir de ce total, en Suisse comme en Europe.
+const livraison=Object.freeze({suisse:10,europe:7.5,offerte:100});
+const texteLivraison=t=>t>=livraison.offerte?'Livraison offerte en Suisse et en Europe.':'Livraison : '+montant(livraison.suisse)+' en Suisse, '+montant(livraison.europe)+' en Europe. Offerte dès '+montant(livraison.offerte)+'.';
 const rayons={
  // Les vêtements du mur de droite se regardent sans prix.
  portants:['tee-noir','tee-blanc','deb-blanc'],
@@ -36,7 +42,7 @@ const clips=[
 ];
 const statuts={demo:'Démo',disponible:'Disponible',dernieres_pieces:'Dernières pièces',archive:'Archive',bientot:'Bientôt'};
 const enVente=p=>!!p&&['demo','disponible','dernieres_pieces'].includes(p.statut);
-const tarif=p=>enVente(p)?p.prix+' €':p?statuts[p.statut]:'Indisponible';
+const tarif=p=>enVente(p)?montant(p.prix):p?statuts[p.statut]:'Indisponible';
 const miniature=p=>'media/'+p.photo+'-'+p.pose+'.webp';
 const codeValide=v=>typeof v==='string'&&/^[a-z][a-z0-9-]{0,62}$/.test(v)&&!['constructor','prototype'].includes(v);
 const tailleValide=s=>typeof s==='string'&&/^[A-Z0-9-]{1,6}$/.test(s);
